@@ -1,3 +1,40 @@
+# =============================
+# HoneyPot / Security Project
+# =============================
+
+# Captured logs and runtime data
+logs/
+log/
+cowrie/log/
+*.log
+
+#Captured attack data
+data/
+captures/
+malware/
+samples/
+
+# SQLite / session databases
+*.sqlite
+*.db
+
+# SSH keys / certs
+*.pem
+*.key
+*.crt
+
+# Docker volumes
+docker-data/
+*.tar
+
+# Local firewall configs
+iptables.rules
+ufw.rules
+
+# OS junk
+.DS_Store
+Thumbs.db
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -186,7 +223,7 @@ cython_debug/
 #  that can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
 #  and can be added to the global gitignore or merged into this file. However, if you prefer, 
 #  you could uncomment the following to ignore the entire vscode folder
-# .vscode/
+.vscode/
 
 # Ruff stuff:
 .ruff_cache/
