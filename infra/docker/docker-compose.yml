@@ -1,27 +1,44 @@
-services:
+version: "3"
+
+services: 
+
   cowrie:
-    image: cowrie/cowrie:latest
-    container_name: cowrie
-    restart: unless-stopped
-
-    # SSH honeypot ports
-    # Host 2222 -> Container 2222 (Cowrie listens here)
-    # You can later forward host port 22 to 2222 once you're confident
-    ports:
-      - "2222:2222"
-      # Optional telnet honeypot (often disabled by default)
-      # - "2223:2223"
-
-    # Persist logs safely on the host (ignored by git)
+    image: cowrie/cowrie
+    container_name: cowrie_honeypot
+    ports: []
+#      - "2222:2222"
+#      - "23:23"
+    networks:
+      honeypot_network:
+        ipv4_address: 192.168.10.18
     volumes:
-      - ../../logs/cowrie:/cowrie/cowrie-git/var/log/cowrie
+      - ./cowrie-data:/cowrie/cowrie-git/var
 
-    # Keep it from getting extra privileges
-    read_only: true
-    tmpfs:
-      - /tmp
-      - /run
+  attacker:
+    image: ubuntu:22.04
+    container_name: attacker_machine
+    stdin_open: true
+    tty: true
+    networks:
+      honeypot_network:
+        ipv4_address: 192.168.10.19
+    
+#  backend:
+#      build: ./backend
+#      ports:
+#        - "8000:8000"
 
-    # Basic resource limits (optional but nice)
-    mem_limit: 512m
-    cpus: 0.50
+#    ai:
+#      build: "./da_engine"
+# we'll come back to this
+
+# also need to add logging, and the database
+
+networks:
+  honeypot_network:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 192.168.10.0/24
+          gateway: 192.168.10.1
