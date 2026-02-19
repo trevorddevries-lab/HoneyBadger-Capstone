@@ -1,0 +1,27 @@
+services:
+  cowrie:
+    image: cowrie/cowrie:latest
+    container_name: cowrie
+    restart: unless-stopped
+
+    # SSH honeypot ports
+    # Host 2222 -> Container 2222 (Cowrie listens here)
+    # You can later forward host port 22 to 2222 once you're confident
+    ports:
+      - "2222:2222"
+      # Optional telnet honeypot (often disabled by default)
+      # - "2223:2223"
+
+    # Persist logs safely on the host (ignored by git)
+    volumes:
+      - ../../logs/cowrie:/cowrie/cowrie-git/var/log/cowrie
+
+    # Keep it from getting extra privileges
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+
+    # Basic resource limits (optional but nice)
+    mem_limit: 512m
+    cpus: 0.50
