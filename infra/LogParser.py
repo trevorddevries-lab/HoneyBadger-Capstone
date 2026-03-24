@@ -79,7 +79,7 @@ def outfileRules(outfile):
     pass 
 
 
-def send_to_flask():
+def send_to_database():
     # Figure out how to send parsed data to flask
     pass
 

@@ -36,5 +36,6 @@ echo "honeypot is running!"
 
 echo "Installing python modules"
 
-python3 -m pip install --upgrade pip
-python3 -m pip install -r requirements.txt # installs requests and flask python stuff
+
+#python3 -m pip install --upgrade pip
+#python3 -m pip install -r requirements.txt # installs requests and flask python stuff

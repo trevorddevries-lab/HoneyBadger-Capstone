@@ -22,17 +22,17 @@ services:
     networks:
       honeypot_network:
         ipv4_address: 192.168.10.19
-    
-#  backend:
-#      build: ./backend
-#      ports:
-#        - "8000:8000"
 
-#    ai:
-#      build: "./da_engine"
-# we'll come back to this
-
-# also need to add logging, and the database
+  flask_app:
+    build:
+      dockerfile: Dockerfile
+      context: ./flask
+    container_name: flask_app
+    ports:
+      - "9001:5000"
+    networks:
+      honeypot_network:
+        ipv4_address: 192.168.10.20
 
 networks:
   honeypot_network:
