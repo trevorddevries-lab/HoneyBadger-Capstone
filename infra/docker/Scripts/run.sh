@@ -36,6 +36,10 @@ echo "honeypot is running!"
 
 echo "Installing python modules"
 
+python3 -m venv venv
+python3 -m pip install -r requirements.txt
 
-#python3 -m pip install --upgrade pip
-#python3 -m pip install -r requirements.txt # installs requests and flask python stuff
+docker ps
+
+# python3 -m pip install --upgrade pip
+# python3 -m pip install -r requirements.txt # installs requests and flask python stuff
