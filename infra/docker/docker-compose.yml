@@ -12,7 +12,7 @@ services:
       honeypot_network:
         ipv4_address: 192.168.10.18
     volumes:
-      - ./cowrie-logs:/cowrie-logs/cowrie.json
+      - ./cowrie-logs:/cowrie/var/log/cowrie
       - ./cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg
       # - ./output.ini:/cowrie/etc/cowrie/output.ini
     depends_on:
