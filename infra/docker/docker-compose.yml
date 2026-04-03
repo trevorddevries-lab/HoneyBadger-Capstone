@@ -5,14 +5,18 @@ services:
   cowrie:
     image: cowrie/cowrie
     container_name: cowrie_honeypot
-    ports: []
-#      - "2222:2222"
+    ports:
+      - "2222:2222"
 #      - "23:23"
     networks:
       honeypot_network:
         ipv4_address: 192.168.10.18
     volumes:
-      - ./cowrie-data:/cowrie/cowrie-git/var
+      - ./cowrie-logs:/cowrie-logs/cowrie.json
+      - ./cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg
+      # - ./output.ini:/cowrie/etc/cowrie/output.ini
+    depends_on:
+      - mysql_db
 
   attacker:
     image: ubuntu:22.04
@@ -44,6 +48,9 @@ services:
       MYSQL_PASSWORD: password
     ports:
       - "3306:3306"
+    networks:
+      honeypot_network:
+        ipv4_address: 192.168.10.21
 
 networks:
   honeypot_network:
