@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
     <header>
         <h1>Dashboard</h1>
         <div class="button-container">
-        <a href="index.html">
+        <a href="http://localhost:9001/">
         <button>Home</button>
         </a>
         <button>Logs</button>

@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <title>HoneyPot Badger</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
+<head>
+    <title>HoneyPot Badger</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
 
     <body>
         <header>
             <h1>Honeypot Badger</h1>
             <h4>Version 0.1 (Beta)</h4>
             <div class="button-container">
-            <a href="dashboard.html">
+            <a href="http://localhost:9001/dashboard">
             <button>Dashboard</button>
             </a>
             <button>Logs</button>
