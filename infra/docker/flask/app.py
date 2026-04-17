@@ -4,7 +4,7 @@ import sqlite3
 app = Flask(__name__)
 
 def get_db():
-    conn = sqlite3.connect("cowrie.db")
+    conn = sqlite3.connect("cowrie.db") # wont work unless app.py is run in docker
     conn.row_factory = sqlite3.Row
     return conn
 
