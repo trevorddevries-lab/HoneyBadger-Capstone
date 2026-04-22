@@ -1,12 +1,14 @@
 from flask import Flask, request, jsonify, render_template
-import sqlite3
+import mysql.connector
 
 app = Flask(__name__)
 
 def get_db():
-    conn = sqlite3.connect("cowrie.db") # wont work unless app.py is run in docker
-    conn.row_factory = sqlite3.Row
-    return conn
+    return mysql.connector.connect(
+        host="mysql_db",
+        user="root",
+        password="toor",
+        database="honeypot")
 
 @app.route('/')
 def hello_world():
@@ -27,13 +29,38 @@ def ai():
 @app.route('/api/logs')
 def api_logs():
     conn = get_db()
+    cursor = conn.cursor(dictionary=True)
 
-    logs = conn.execute("""SELECT * FROM cowrie_logs 
-                        ORDER BY timestamp DESC
-                        LIMIT 50
-                        """).fetchall()
+    cursor.execute("""
+                   SELECT timestamp, src_ip, input
+                   FROM input
+                   ORDER BY timestamp DESC
+                   LIMIT 50
+                   """)
+    logs = cursor.fetchall()
     conn.close()
-    return jsonify([dict(row) for row in logs])
+
+    return jsonify(logs)
+
+@app.route('/api/top_ips')
+def top_ips():
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT src_ip, COUNT(*) AS count
+        FROM input
+        GROUP BY src_ip
+        ORDER BY count DESC
+        LIMIT 10
+        """)
+    
+    data = cursor.fetchall()
+    conn.close()
+
+    return jsonify(data)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=9001)
+
+    # run docker compose up --build
