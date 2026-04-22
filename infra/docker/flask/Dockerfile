@@ -9,6 +9,7 @@ RUN python3 -m venv venv
 
 # Activate venv + install Flask
 RUN ./venv/bin/pip install Flask
+RUN ./venv/bin/pip install mysql-connector-python
 
 COPY . .
 
