@@ -31,14 +31,14 @@ def logs():
 def ai():
     return render_template('AI.html')
 
-@app.route('/api/logs')
+@app.route('/api/logs') # for logs.html``
 def api_logs():
     conn = get_db()
     cursor = conn.cursor(dictionary=True)
 
     cursor.execute("""
-                   SELECT timestamp, src_ip, input
-                   FROM input
+                   SELECT starttime AS timestamp, ip AS src_ip, id AS input
+                   FROM sessions
                    ORDER BY timestamp DESC
                    LIMIT 50
                    """)
@@ -47,13 +47,13 @@ def api_logs():
 
     return jsonify(logs)
 
-@app.route('/api/top_ips')
+@app.route('/api/top_ips') # for dashboard.html
 def top_ips():
     conn = get_db()
     cursor = conn.cursor(dictionary=True)
 
     cursor.execute("""
-        SELECT src_ip, COUNT(*) AS count
+        SELECT session AS src_ip, COUNT(*) AS count
         FROM input
         GROUP BY src_ip
         ORDER BY count DESC
