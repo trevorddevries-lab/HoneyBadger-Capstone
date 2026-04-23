@@ -1,34 +1,63 @@
-async function loadDashboard(){
-    try{
-        const response = await fetch('api/logs');
-        const logs = await response.json();
 
-        const tableBody = document.getElementById('logs-body');
-        tableBody.innerHTML = ''; // clears the old data
+// active sessions table 
+async function loadSessions(logs){
+    const res = await fetch('/api/sessions');
+    const sessions = await res.json();
 
-        logs.forEach(log => {
-            const row = document.createElement('tr');
+    const body = document.getElementById('sessions-body');
+    body.innerHTML = '';
 
-            const timeCell = document.createElement('td');
-            timeCell.textContent = log.timestamp;
+    sessions.forEach(s => {
+        const row = document.createElement('tr');
 
-            const ipCell = document.createElement('td');
-            ipCell.textContent = log.src_ip;
+        row.innerHTML = `
+        <td>${s.ip}</td>
+        <td>${s.starttime}</td>
+        <td>${s.endtime || 'Active'}</td>
+        <td>${s.sensor}</td>
+        `;
+        body.appendChild(row);
+    });
 
-            const inputCell = document.createElement('td');
-            inputCell.textContent = log.input;
+    console.log("dashboard.js is being loaded!!!")
+}
+// Top IPS
+async function loadTopIPs(){
+    const res = await fetch('/api/sessions')
+    const sessions = await res.json();
 
-            row.appendChild(timeCell);
-            row.appendChild(ipCell);
-            row.appendChild(inputCell);
+    const counts = {};
 
-            tableBody.appendChild(row);
-        });
-    } catch(error){
-        console.log("Error fetching logs");
-    }
+    sessions.forEach(s => {
+        counts[s.ip] = (counts[s.ip] || 0) + 1;
+    });
+
+    const sorted = Object.entries(counts)
+        .sort((a, b) => (b[1] - a[1]));
+
+    const body = document.getElementById('ip-body');
+    body.innerHTML = '';
+
+    sorted.forEach(([ip, count]) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${ip}</td><td>${count}</td>`;
+        body.appendChild(row);
+    });
 }
 
-window.onload = loadDashboard;
+// attack summary
+async function loadSummary(){
+    const res = await fetch('/api/summary');
+    const data = await res.json();
 
-setInterval(loadDashboard, 5000); // refresh logs every 5 seconds
+    const body = document.getElementById('attack-body');
+    body.innerHTML = '';
+
+    data.forEach(row => {
+        const status = row.success === 1 ? "SUCCESS" : "FAIL";
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${status}</td><td>${row.count}</td>`;
+        body.appendChild(tr);
+    });
+}
+

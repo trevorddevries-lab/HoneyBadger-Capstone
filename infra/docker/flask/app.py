@@ -65,6 +65,25 @@ def top_ips():
 
     return jsonify(data)
 
+
+
+# for the dashboard
+@app.route('/api/summary')
+def summary():
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT success, COUNT(*) as count
+        FROM input
+        GROUP BY SUCCESS
+                   """)
+    
+    data = cursor.fetchall()
+    conn.close()
+
+    return jsonify(data)
+
 #-------------
 # AI Route
 #-------------

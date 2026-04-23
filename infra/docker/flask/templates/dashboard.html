@@ -25,6 +25,50 @@
 
     <main>
         <h2>Welcome to dashboard</h2>
+
+        <!--Table for the active sessions-->
+        <div class="card">
+            <h3>Active Sessions</h3>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>IP</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Sensor</th>
+                    </tr>
+                </thead>
+                <tbody id="sessions-body"></tbody>
+            </table>
+        </div>
+
+        <!--Top IPs table-->
+        <div class="card">
+            <h3>Top Attackers (IP addresses)</h3>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>IP</th>
+                        <th>Attempts</th>
+                    </tr>
+                </thead>
+                <tbody id="ip-body"></tbody>
+            </table>
+        </div>
+
+        <!--Attack Summary-->
+        <div class="card">
+            <h3>Attack Summary</h3>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+                <tbody id="attack-body"></tbody>
+            </table>
+        </div>
     </main>
 
     <footer>
