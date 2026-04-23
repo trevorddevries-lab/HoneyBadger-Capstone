@@ -1,16 +1,14 @@
-FROM ubuntu:latest
-
-RUN apt update && apt install -y python3 python3-pip python3-venv
+FROM python:3.10-slim
 
 WORKDIR /app
 
-# Create venv
-RUN python3 -m venv venv
+# Copy requirements first
+COPY requirements.txt .
 
-# Activate venv + install Flask
-RUN ./venv/bin/pip install Flask
-RUN ./venv/bin/pip install mysql-connector-python
+# Install dependencies
+RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy app code
 COPY . .
 
-CMD ["./venv/bin/python", "app.py"]
+CMD ["python", "app.py"]

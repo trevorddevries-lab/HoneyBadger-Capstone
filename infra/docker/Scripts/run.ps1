@@ -33,11 +33,4 @@ Start-Sleep -Seconds 5
 Write-Host "Honeypot is running!"
 Write-Host "Downloading python libraries"
 
-python3 -m venv venv
-
-# Activate venv (important difference from your bash script)
-.\venv\Scripts\Activate.ps1
-
-pip install -r requirements.txt
-
 docker ps
