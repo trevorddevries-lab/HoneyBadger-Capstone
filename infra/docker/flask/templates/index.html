@@ -8,7 +8,7 @@
     <body>
         <header>
             <h1>Honeypot Badger</h1>
-            <h4>Version 0.1 (Beta)</h4>
+            <h4>Version 0.2 (Beta)</h4>
             <div class="button-container">
             <a href="http://localhost:9001/dashboard">
             <button>Dashboard</button>
@@ -24,7 +24,34 @@
         </header>
 
         <main>
-            <h2>Main content goes here</h2>
+            <div class="help">
+            <table>
+                <tr>
+                <th>Dashboard</th>
+                <th>Logs</th>
+                <th>AI Agent</th>
+                </tr>
+                <tr>
+                    <td>Dashboard provides a snapshot of the active honeypot(s)</td>
+                    <td>Logs will show a table of all logs from active honeypots</td>
+                    <td>AI agent will show AI summarys of honeypot activity</td>
+                </tr>
+            </table>
+            </div>
+
+            <div class="Active-honeypots">
+            <h2>Active Honeypots</h2>
+            <button class="disable-button">Disable Honeypot</button>
+            <table>
+                <tr>
+                    <th>Honeypot Name</th>
+                    <th>IP</th>
+                    <th>Log count</th>
+                    <th>Time active</th>
+                </tr>
+                    <tbody id="active-hps"></tbody>
+            </table>
+            </div>
         </main>
 
         <footer>
