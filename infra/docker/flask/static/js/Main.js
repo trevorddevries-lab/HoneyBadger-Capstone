@@ -21,24 +21,30 @@ async function loadTable() {
 async function honeypot_table() 
 {
     console.log("Loading the honeypot table function");
-    const response = await fetch('/api/hps'); // need to make an api for this in app.py
-    const data = await response.json();
 
-    const body = document.getElementById("active_hps");
+    const response = await fetch('api/hps');
+    const data = await response.json();
+    if(!response.ok) {
+        console.log("Failed to fetch data");
+    }
+
+    const body = document.getElementById("active-hps");
+
     body.innerHTML = "";
 
-    data.foreach(row => {
-        const status = row.success === 1;
-        if(row.success === 1){
-            console.log("Success");
-        } else {
-            console.log("Error in the honeypot table, loading the table");
-        }
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${status}</td><td>${row.count}</td>`;
-        body.appendChild(tr);
-        console.log("Should be seeing table right now");
+    data.forEach(row => {
+    const tr = document.createElement('tr');
+
+    tr.innerHTML = `
+        <td>${row.name}</td>
+        <td>${row.ip}</td>
+        <td>${row.count}</td>
+        <td>${row.time}</td>
+    `;
+
+    body.appendChild(tr);
     });
+    console.log("Table should be loaded");
 }
 
-loadTable();
+honeypot_table();

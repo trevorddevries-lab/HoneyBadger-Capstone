@@ -84,6 +84,14 @@ def summary():
 
     return jsonify(data)
 
+# for the main page
+@app.route('/api/hps')
+def get_honeypots():
+    honeypots = [
+        {"name": "SSH Honeypot", "ip": "192.168.1.18", "count": 0, "time": "2h"}
+    ]
+    return jsonify(honeypots)
+
 #-------------
 # AI Route
 #-------------

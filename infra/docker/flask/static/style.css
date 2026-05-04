@@ -1,9 +1,18 @@
 body{
+    font-family: Tahoma;
     margin: 0;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
+
+h1, h2 {
+    font-weight: 600;
+}
+h1 {
+    letter-spacing: 1px;
+}
+
 main{
     flex: 1;
     margin: 0;
@@ -26,7 +35,7 @@ button {
 header{
     background-color: lightgray;
     margin: 0;
-    height: 25vh;
+    padding: 20px 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -41,23 +50,43 @@ footer{
     align-items: center;
 }
 
-.Active-honeypots table {
+.Active-honeypots {
+    background-color: #f5f5f5;
+    padding: 20px;
+    border-radius: 10px;
+    width: 80%;
+    max-width: 900px;
     margin: 0 auto;
-}
-.Active-honeypots th,
-.Active-honeypots td {
-    text-align: center;
 }
 
 .help table {
-    margin: 0 auto;
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
 }
 .help th,
 .help td {
     text-align: center;
+    padding: 10px;
+    word-wrap: break-word;
 }
 
 .disable-button{
     font-size: 10px;
     padding: 5px 10px;
+    margin-bottom: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,td {
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+}
+
+th {
+    background-color: #e0e0e0;
 }
