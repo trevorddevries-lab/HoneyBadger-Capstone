@@ -22,7 +22,7 @@ Write-Host "============================================================"
 
 Write-Host "-----Starting Honeypot Badger (Beta)-----"
 Write-Host "by Trevor Devries and Eric Johnson"
-Write-Host "------Version 0.1-----------------"
+Write-Host "------Version 0.2-----------------"
 
 Write-Host "Starting Honeypot"
 

@@ -53,9 +53,9 @@ def top_ips():
     cursor = conn.cursor(dictionary=True)
 
     cursor.execute("""
-        SELECT session AS src_ip, COUNT(*) AS count
-        FROM input
-        GROUP BY src_ip
+        SELECT ip AS src_ip, COUNT(*) AS count
+        FROM sessions
+        GROUP BY ip
         ORDER BY count DESC
         LIMIT 10
         """)
@@ -64,8 +64,6 @@ def top_ips():
     conn.close()
 
     return jsonify(data)
-
-
 
 # for the dashboard
 @app.route('/api/summary')

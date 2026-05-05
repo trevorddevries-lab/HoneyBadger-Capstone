@@ -1,47 +1,48 @@
 
 // active sessions table 
-async function loadSessions(logs){
-    const res = await fetch('/api/sessions');
-    const sessions = await res.json();
+async function active_sessions() 
+{
+    console.log("Loading the sessions table function");
 
-    const body = document.getElementById('sessions-body');
-    body.innerHTML = '';
+    const response = await fetch('api/hps');
+    const data = await response.json();
+    if(!response.ok) {
+        console.log("Failed to fetch data");
+    }
 
-    sessions.forEach(s => {
-        const row = document.createElement('tr');
+    const body = document.getElementById("sessions-body");
 
-        row.innerHTML = `
-        <td>${s.ip}</td>
-        <td>${s.starttime}</td>
-        <td>${s.endtime || 'Active'}</td>
-        <td>${s.sensor}</td>
-        `;
-        body.appendChild(row);
+    body.innerHTML = "";
+
+    data.forEach(row => {
+    const tr = document.createElement('tr');
+
+    tr.innerHTML = `
+        <td>${row.name}</td>
+        <td>${row.ip}</td>
+        <td>${row.count}</td>
+        <td>${row.time}</td>
+    `;
+
+    body.appendChild(tr);
     });
-
-    console.log("dashboard.js is being loaded!!!")
+    console.log("Table should be loaded");
 }
 // Top IPS
-async function loadTopIPs(){
-    const res = await fetch('/api/sessions')
-    const sessions = await res.json();
+async function loadTopIPs()
+{
+    const res = await fetch('/api/top_ips');
+    const data = await res.json();
 
-    const counts = {};
-
-    sessions.forEach(s => {
-        counts[s.ip] = (counts[s.ip] || 0) + 1;
-    });
-
-    const sorted = Object.entries(counts)
-        .sort((a, b) => (b[1] - a[1]));
+    console.log(data);
 
     const body = document.getElementById('ip-body');
     body.innerHTML = '';
 
-    sorted.forEach(([ip, count]) => {
-        const row = document.createElement('tr');
-        row.innerHTML = `<td>${ip}</td><td>${count}</td>`;
-        body.appendChild(row);
+    data.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${row.src_ip}</td><td>${row.count}</td>`;
+        body.appendChild(tr);
     });
 }
 
@@ -61,3 +62,6 @@ async function loadSummary(){
     });
 }
 
+active_sessions();
+loadTopIPs();
+loadSummary();

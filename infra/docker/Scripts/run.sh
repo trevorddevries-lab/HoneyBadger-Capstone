@@ -22,7 +22,7 @@ echo "============================================================"
 
 echo "-----Starting Honeypot Badger (Beta)-----"
 echo "by Trevor Devries and Eric Johnson"
-echo "------Version 0.1-----------------"
+echo "------Version 0.2-----------------"
 
 
 echo "Running honeypot..."
