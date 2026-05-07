@@ -23,8 +23,74 @@
     </header>
 
     <main>
-        <h2>Welcome to dashboard</h2>
+    <div class="help">
+        <p>
+            AI agent analyzes honeypot logs and provides threat intelligence,
+            attacker behavior patterns, and risk levels.
+        </p>
+    </div>
+
+    <div class="Active-honeypots">
+        <h2>AI Threat Analysis</h2>
+
+        <button onclick="getSummary()">Run Analysis</button>
+
+        <div id="ai-output" class="ai-output">
+            No analysis run yet.
+        </div>
+    </div>
     </main>
+
+    <script>
+
+    window.onload = function() {
+        const saved = localStorage.getItem("ai_analysis");
+        if (saved) {
+            document.getElementById("ai-output").innerHTML = saved;
+        }
+    }
+    async function getSummary() {
+        const output = document.getElementById("ai-output");
+        output.innerHTML = "<em>Analyzing attacker behavior...</em>";
+
+        try {
+            const res = await fetch('/api/ai_summary');
+            const data = await res.json();
+
+            if (data.summary && data.patterns && data.recommendations) {
+                output.innerHTML = `
+                    <h3>Threat Level: <span id="threat">${data.threat_level}</span></h3>
+
+                    <h4>Summary</h4>
+                    <p>${data.summary}</p>
+
+                    <h4>Patterns</h4>
+                    <ul>${data.patterns.map(p => `<li>${p}</li>`).join("")}</ul>
+
+                    <h4>Recommendations</h4>
+                    <ul>${data.recommendations.map(r => `<li>${r}</li>`).join("")}</ul>
+                `;
+
+                localStorage.setItem("ai_analysis", output.innerHTML);
+
+                const threatEl = document.getElementById("threat");
+                const level = (data.threat_level || "").toLowerCase();
+
+                if (["high", "medium", "low"].includes(level)) {
+                    threatEl.className = level;
+                } else {
+                    threatEl.className = "low";
+                }
+
+            } else {
+                output.innerText = data.error || "Invalid AI response";
+            }
+
+        } catch (err) {
+            output.innerText = "Error running AI analysis";
+        }
+    }
+    </script>
 
     <footer>
     <hr>

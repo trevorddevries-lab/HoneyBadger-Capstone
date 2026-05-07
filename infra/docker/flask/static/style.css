@@ -90,3 +90,49 @@ th,td {
 th {
     background-color: #e0e0e0;
 }
+
+/* AI OUTPUT PANEL */
+.ai-output {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    text-align: left;
+    color: #222;
+}
+
+/* Section headers */
+.ai-output h3 {
+    margin-top: 0;
+}
+
+.ai-output h4 {
+    margin-bottom: 5px;
+    margin-top: 15px;
+}
+
+/* Lists */
+.ai-output ul {
+    padding-left: 20px;
+}
+
+.ai-output li {
+    margin-bottom: 5px;
+}
+
+/* Threat colors */
+.high {
+    color: #d9534f;
+    font-weight: bold;
+}
+
+.medium {
+    color: #f0ad4e;
+    font-weight: bold;
+}
+
+.low {
+    color: #5cb85c;
+    font-weight: bold;
+}
