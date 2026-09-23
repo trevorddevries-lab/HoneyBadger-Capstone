@@ -8,7 +8,7 @@
     <body>
         <header>
             <h1>Honeypot Badger</h1>
-            <h4>Version 0.2 (Beta)</h4>
+            <h4>Version 0.2.1 (Beta)</h4>
             <div class="button-container">
             <a href="http://localhost:9001/dashboard">
             <button>Dashboard</button>
@@ -51,6 +51,19 @@
                 </tr>
                     <tbody id="active-hps"></tbody>
             </table>
+
+            <div>
+                <h2>       
+
+                </h2>
+            </div>
+            
+            <button class="enable-button" onclick="toggle_popup()">Add Honeypot</button>
+            <div class="popup-overlay" id="popup">
+                <div class="popup-box">
+                    <h2>Add a Honeypot</h2>
+                    <button class="close-btn" onclick="toggle_popup()">Close</button>
+                </div>
             </div>
         </main>
 

@@ -92,7 +92,7 @@ def summary():
 @app.route('/api/hps')
 def get_honeypots():
     honeypots = [
-        {"name": "SSH Honeypot", "ip": "192.168.1.18", "count": 0, "time": "2h"}
+        {"name": "SSH Honeypot", "ip": "192.168.1.18", "count": 10, "time": "0h"}
     ]
     return jsonify(honeypots)
 
@@ -176,6 +176,6 @@ Logs:
             conn.close()
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=9001)
+    app.run(host="0.0.0.0", port=9001, debug=True)
 
     # run docker compose up --build

@@ -47,4 +47,11 @@ async function honeypot_table()
     console.log("Table should be loaded");
 }
 
+function toggle_popup()
+{
+    const overlay = document.getElementById('popup');
+    overlay.classList.toggle('active') 
+}
+
+
 honeypot_table();
