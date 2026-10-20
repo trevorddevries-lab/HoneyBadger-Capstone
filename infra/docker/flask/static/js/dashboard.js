@@ -20,10 +20,9 @@ async function active_sessions()
     tr.innerHTML = `
         <td>${row.name}</td>
         <td>${row.ip}</td>
-        <td>${row.count}</td>
-        <td>${row.time}</td>
+        <td>${row.status}</td>
     `;
-
+    
     body.appendChild(tr);
     });
     console.log("Table should be loaded");

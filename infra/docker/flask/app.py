@@ -3,11 +3,35 @@ import mysql.connector
 import os
 from openai import OpenAI
 import json
-
-
+import docker
 
 app = Flask(__name__)
 
+docker_client = docker.from_env()
+
+# just a test, remove before pushing 
+@app.route("/docker-test")
+def docker_test():
+    try:
+        docker_client.ping()
+        containers = docker_client.containers.list(all=True)
+
+        return jsonify({
+            "docker_connected": True,
+            "containers": [
+                {
+                    "name": container.name,
+                    "status": container.status
+                }
+                for container in containers
+            ]
+        })
+
+    except Exception as e:
+        return jsonify({
+            "docker_connected": False,
+            "error": str(e)
+        }), 500
 
 def get_db():
     return mysql.connector.connect(
@@ -16,6 +40,43 @@ def get_db():
         password="toor",
         database="honeypot")
 
+# adds another cowrie honeypot when the user wants to
+@app.route("/api/cowrie", methods=["POST"])
+def create_cowrie():
+
+    existing = docker_client.containers.list(
+        all=True,
+        filters={"name": "cowrie_"}
+    )
+
+    cowrie_number = len(existing) + 1
+
+    container_name = f"cowrie_{cowrie_number}"
+
+    container = docker_client.containers.run(
+        "cowrie/cowrie",
+        name=container_name,
+        detach=True,
+
+        volumes={
+            os.path.abspath("./cowrie-logs"): {
+                "bind": "/cowrie/var/log/cowrie",
+                "mode": "rw"
+            },
+            os.path.abspath("./cowrie.cfg"): {
+                "bind": "/cowrie/cowrie-git/etc/cowrie.cfg",
+                "mode": "ro"
+            }
+        },
+
+        network="honeypot_network"
+    )
+
+    return jsonify({
+        "success": True,
+        "container_id": container.id,
+        "name": container.name
+    })
 @app.route('/')
 def hello_world():
     return render_template('index.html')
@@ -43,7 +104,7 @@ def api_logs():
             s.ip AS src_ip,
             i.input
         FROM sessions s
-        JOIN input i ON s.id = i.session
+        LEFT JOIN input i ON s.id = i.session
         ORDER BY s.starttime DESC
         LIMIT 50
     """)
@@ -91,9 +152,26 @@ def summary():
 # for the main page
 @app.route('/api/hps')
 def get_honeypots():
-    honeypots = [
-        {"name": "SSH Honeypot", "ip": "192.168.1.18", "count": 10, "time": "0h"}
-    ]
+    containers = docker_client.containers.list(
+        all=True,
+        filters={"name":"cowrie"}
+    )
+    honeypots = []
+
+    for container in containers:
+        container.reload()
+
+        networks = container.attrs["NetworkSettings"]["Networks"]
+        ip = None
+
+        if "honeypot_network" in networks:
+            ip = networks["honeypot_network"]["IPAddress"]
+        honeypots.append({
+            "name": container.name,
+            "ip": ip,
+            "status": container.status
+        })
+
     return jsonify(honeypots)
 
 #-------------
@@ -176,6 +254,6 @@ Logs:
             conn.close()
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=9001, debug=True)
+    app.run(host="0.0.0.0", port=9001)
 
     # run docker compose up --build

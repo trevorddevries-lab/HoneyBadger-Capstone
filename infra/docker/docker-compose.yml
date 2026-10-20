@@ -38,6 +38,7 @@ services:
       - .env
     volumes:
       - ./flask:/app
+      - /var/run/docker.sock:/var/run/docker.sock
     networks:
       honeypot_network:
         ipv4_address: 192.168.10.20

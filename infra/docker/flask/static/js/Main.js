@@ -22,7 +22,7 @@ async function honeypot_table()
 {
     console.log("Loading the honeypot table function");
 
-    const response = await fetch('api/hps');
+    const response = await fetch('/api/hps');
     const data = await response.json();
     if(!response.ok) {
         console.log("Failed to fetch data");
@@ -52,6 +52,28 @@ function toggle_popup()
     const overlay = document.getElementById('popup');
     overlay.classList.toggle('active') 
 }
+
+// Add cowrie button
+document.getElemenetById("add-cowrie").addEventListener("click", async () => {
+    try {
+        const response = await fetch('/api/cowrie', {
+            method: 'POST'
+        });
+
+        const data = await response.json();
+
+        if(!response.ok){
+            console.error("Failed to create Cowrie:", data);
+            return;
+        }
+        console.log("Created Cowrie:", data.name);
+
+        //reloads the table
+        honeypot_table();
+    } catch(error){
+        console.error("Error creating Cowrie:", error);
+    }
+});
 
 
 honeypot_table();
