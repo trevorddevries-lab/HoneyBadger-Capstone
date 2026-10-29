@@ -39,6 +39,8 @@ services:
     volumes:
       - ./flask:/app
       - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - HOST_PROJECT_DIR=${HOST_PROJECT_DIR}
     networks:
       honeypot_network:
         ipv4_address: 192.168.10.20
@@ -62,6 +64,7 @@ services:
 
 networks:
   honeypot_network:
+    name: honeypot_network
     driver: bridge
     ipam:
       driver: default

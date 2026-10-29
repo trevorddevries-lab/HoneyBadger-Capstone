@@ -38,8 +38,7 @@ async function honeypot_table()
     tr.innerHTML = `
         <td>${row.name}</td>
         <td>${row.ip}</td>
-        <td>${row.count}</td>
-        <td>${row.time}</td>
+        <td>${row.status}</td>
     `;
 
     body.appendChild(tr);
@@ -54,23 +53,19 @@ function toggle_popup()
 }
 
 // Add cowrie button
-document.getElemenetById("add-cowrie").addEventListener("click", async () => {
+document.getElementById("add-cowrie").addEventListener("click", async () => {
     try {
-        const response = await fetch('/api/cowrie', {
-            method: 'POST'
-        });
-
+        const response = await fetch('/api/cowrie', { method: 'POST' });
         const data = await response.json();
 
-        if(!response.ok){
+        if (!response.ok) {
             console.error("Failed to create Cowrie:", data);
             return;
         }
-        console.log("Created Cowrie:", data.name);
-
-        //reloads the table
+        console.log("Created Cowrie:", data.name, data.ip);
+        toggle_popup();
         honeypot_table();
-    } catch(error){
+    } catch (error) {
         console.error("Error creating Cowrie:", error);
     }
 });

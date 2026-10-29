@@ -4,10 +4,18 @@ import os
 from openai import OpenAI
 import json
 import docker
+import ipaddress
+import docker.errors
 
 app = Flask(__name__)
 
 docker_client = docker.from_env()
+
+Network_Name = "honeypot_network"
+subnet = ipaddress.ip_network("192.168.10.0/24")
+reserved = ipaddress.ip_address("192.168.10.21") # first honeypot should be 192.168.10.22
+
+HOST_PROJECT_DIR = "/Users/erio/Documents/GitHub/HoneyBadger-Capstone/infra/docker"
 
 # just a test, remove before pushing 
 @app.route("/docker-test")
@@ -32,6 +40,89 @@ def docker_test():
             "docker_connected": False,
             "error": str(e)
         }), 500
+## end of the test
+
+#create the new honeypot and assign it an IP address
+def get_used_ips():
+    used = set()
+    network = docker_client.networks.get(Network_Name)
+    network.reload()
+    for c in network.attrs.get("Containers", {}).values():
+        used.add(c["IPv4Address"].split("/")[0])
+    for c in docker_client.containers.list(all=True, filters={"name": "cowrie"}):
+        ep = c.attrs["NetworkSettings"]["Networks"].get(Network_Name, {})
+        ip = (ep.get("IPAMConfig") or {}).get("IPv4Address") or ep.get("IPAddress")
+        if ip:
+            used.add(ip)
+    return used
+def next_ip():
+    used = get_used_ips()
+    candidate = reserved + 1
+    while candidate in subnet:
+        if str(candidate) not in used:
+            return str(candidate)
+        candidate += 1
+    raise RuntimeError("No free IPs left in the honeypot subnet")
+#give the honeypot a set name
+def next_name():
+    names = {c.name for c in docker_client.containers.list(all=True, filters={"name": "cowrie_"})}
+    n = 1
+    while f"cowrie_{n}" in names:
+        n += 1
+    return f"cowrie_{n}"
+@app.route("/api/cowrie", methods=["POST"])
+def create_cowrie():
+    try:
+        try:
+            docker_client.images.get("cowrie/cowrie")
+        except docker.errors.ImageNotFound:
+            docker_client.images.pull("cowrie/cowrie")
+
+        name = next_name()
+        ip = next_ip()
+
+        host_config = docker_client.api.create_host_config(
+            binds={
+                f"{HOST_PROJECT_DIR}/cowrie-logs": {"bind": "/cowrie/var/log/cowrie", "mode": "rw"},
+                f"{HOST_PROJECT_DIR}/cowrie.cfg": {"bind": "/cowrie/cowrie-git/etc/cowrie.cfg", "mode": "rw"},
+            },
+            network_mode=Network_Name,
+        )
+        networking_config = docker_client.api.create_networking_config({
+            Network_Name: docker_client.api.create_endpoint_config(ipv4_address=ip)
+        })
+
+        created = docker_client.api.create_container(
+            image="cowrie/cowrie",
+            name=name,
+            host_config=host_config,
+            networking_config=networking_config,
+        )
+        docker_client.api.start(created["Id"])
+
+        created = docker_client.api.create_container(
+        image = "cowrie/cowrie",
+        name=name,
+        host_config=host_config,
+        networking_config=networking_config,
+        )
+        cid = created["Id"]
+
+        try:
+            docker_client.api.start(cid)
+        except docker.errors.APIError as e:
+            docker_client.api.remove_container(cid, force=True)
+            return jsonify({"success": False, "error": e.explanation or str(e)}), 500 
+
+        return jsonify({"success": True, "container_id": created["Id"], "name": name, "ip": ip})
+
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+    
+def check_new_container():
+
+    
+    return jsonify({"success": True, "container_id": cid, "name": name, "ip": ip})
 
 def get_db():
     return mysql.connector.connect(
@@ -40,43 +131,7 @@ def get_db():
         password="toor",
         database="honeypot")
 
-# adds another cowrie honeypot when the user wants to
-@app.route("/api/cowrie", methods=["POST"])
-def create_cowrie():
 
-    existing = docker_client.containers.list(
-        all=True,
-        filters={"name": "cowrie_"}
-    )
-
-    cowrie_number = len(existing) + 1
-
-    container_name = f"cowrie_{cowrie_number}"
-
-    container = docker_client.containers.run(
-        "cowrie/cowrie",
-        name=container_name,
-        detach=True,
-
-        volumes={
-            os.path.abspath("./cowrie-logs"): {
-                "bind": "/cowrie/var/log/cowrie",
-                "mode": "rw"
-            },
-            os.path.abspath("./cowrie.cfg"): {
-                "bind": "/cowrie/cowrie-git/etc/cowrie.cfg",
-                "mode": "ro"
-            }
-        },
-
-        network="honeypot_network"
-    )
-
-    return jsonify({
-        "success": True,
-        "container_id": container.id,
-        "name": container.name
-    })
 @app.route('/')
 def hello_world():
     return render_template('index.html')
