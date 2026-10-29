@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Analysis - Honeypot Badger</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Binary Analysis</h1>
+        <div class="button-container">
+            <a href="/"><button>Home</button></a>
+            <a href="/dashboard"><button>Dashboard</button></a>
+            <a href="/logs"><button>Logs</button></a>
+            <a href="/ai"><button>AI Summary</button></a>
+        </div>
+    </header>
+
+    
+<main>
+    <h2>Ghidra Static Analysis</h2>
+    <p>
+        Analyze binaries captured by the Cowrie honeypot
+        using Ghidra's reverse-engineering engine.
+    </p>
+
+    {% if error %}
+        <p>{{ error }}</p>
+
+    {% elif analysis %}
+        <section>
+            <h2>Binary Information</h2>
+            <p>Filename: {{ analysis.filename }}</p>
+            <p>Format: {{ analysis.format }}</p>
+            <p>Architecture: {{ analysis.architecture }}</p>
+            <p>SHA-256: <code>{{ analysis.sha256 }}</code></p>
+        </section>
+
+        <section>
+            <h2>Analysis Summary</h2>
+            <p>Functions: {{ analysis.function_count_exported }}</p>
+            <p>Strings: {{ analysis.string_count_exported }}</p>
+        </section>
+
+        <section>
+            <h2>Identified Functions</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Function Name</th>
+                        <th>Memory Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for function in analysis.functions %}
+                    <tr>
+                        <td>{{ function.name }}</td>
+                        <td>{{ function.address }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>Extracted Strings</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>String</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for string in analysis.strings %}
+                    <tr>
+                        <td>{{ string }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+</main>
+
+</body>
+</html>

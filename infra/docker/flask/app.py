@@ -1,4 +1,5 @@
 from flask import Flask, request, jsonify, render_template
+from pathlib import Path
 import mysql.connector
 import os
 from openai import OpenAI
@@ -152,6 +153,35 @@ def logs():
 def ai():
     return render_template('AI.html')
 
+@app.route('/binary-analysis')
+def binary_analysis():
+    report_path = Path('/app/ghidra-reports/test-analysis.json')
+
+    if not report_path.is_file():
+        return render_template(
+            'binary_analysis.html',
+            analysis=None,
+            error='No Ghidra analysis report found.'
+        )
+
+    try:
+        with report_path.open('r', encoding='utf-8') as file:
+            analysis = json.load(file)
+
+        return render_template(
+            'binary_analysis.html',
+            analysis=analysis,
+            error=None
+        )
+
+    except (OSError, ValueError) as e:
+        app.logger.error("Failed to load Ghidra report: %s", e)
+        return render_template(
+            'binary_analysis.html',
+            analysis=None,
+            error='Unable to load the Ghidra analysis report.'
+        )
+    
 @app.route('/api/logs') # for logs.html``
 def api_logs():
     conn = get_db()

@@ -14,9 +14,26 @@ services:
     volumes:
       - ./cowrie-logs:/cowrie/var/log/cowrie
       - ./cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg
+      - ./cowrie-downloads:/cowrie/cowrie-git/var/lib/cowrie/downloads
       # - ./output.ini:/cowrie/etc/cowrie/output.ini
     depends_on:
       - mysql_db
+
+  ghidra_analyzer:
+    image: honeypot-ghidra:latest
+    container_name: ghidra_analyzer
+    volumes:
+      - ./cowrie-downloads:/analysis/samples:ro
+      - ./ghidra/output:/analysis/output
+      - ./ghidra/scripts:/analysis/scripts:ro
+    command: ["sleep", "infinity"]
+    network_mode: "none"
+    mem_limit: 4g
+    cpus: 2.0
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
 
   attacker:
     image: ubuntu:22.04
@@ -39,6 +56,7 @@ services:
     volumes:
       - ./flask:/app
       - /var/run/docker.sock:/var/run/docker.sock
+      - ./ghidra/output:/app/ghidra-reports:ro
     environment:
       - HOST_PROJECT_DIR=${HOST_PROJECT_DIR}
     networks:
