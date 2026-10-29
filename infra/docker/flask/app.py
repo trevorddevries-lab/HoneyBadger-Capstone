@@ -6,6 +6,7 @@ import json
 import docker
 import ipaddress
 import docker.errors
+import re
 
 app = Flask(__name__)
 
@@ -41,6 +42,21 @@ def docker_test():
             "error": str(e)
         }), 500
 ## end of the test
+
+MANAGED_NAME = re.compile(r"^cowrie_\d+$") # this will make sure the original honeypot can't be deleted 
+ 
+@app.route("/api/cowrie/<name>", methods=["DELETE"])
+def delete_cowrie(name):
+    if not MANAGED_NAME.match(name):
+        return jsonify({"success": False, "error": "This honeypot is protected"}), 403
+    try:
+        container = docker_client.containers.get(name)
+        container.remove(force=True)
+        return jsonify({"success": True, "name": name})
+    except docker.errors.NotFound:
+        return jsonify({"success": False, "error": "Honeypot not found"}), 404
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
 
 #create the new honeypot and assign it an IP address
 def get_used_ips():
@@ -98,31 +114,19 @@ def create_cowrie():
             host_config=host_config,
             networking_config=networking_config,
         )
-        docker_client.api.start(created["Id"])
-
-        created = docker_client.api.create_container(
-        image = "cowrie/cowrie",
-        name=name,
-        host_config=host_config,
-        networking_config=networking_config,
-        )
         cid = created["Id"]
 
         try:
             docker_client.api.start(cid)
         except docker.errors.APIError as e:
             docker_client.api.remove_container(cid, force=True)
-            return jsonify({"success": False, "error": e.explanation or str(e)}), 500 
+            return jsonify({"success": False, "error": e.explanation or str(e)}), 500
 
-        return jsonify({"success": True, "container_id": created["Id"], "name": name, "ip": ip})
+        return jsonify({"success": True, "container_id": cid, "name": name, "ip": ip})
 
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
     
-def check_new_container():
-
-    
-    return jsonify({"success": True, "container_id": cid, "name": name, "ip": ip})
 
 def get_db():
     return mysql.connector.connect(

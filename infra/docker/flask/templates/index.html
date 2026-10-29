@@ -41,32 +41,37 @@
 
             <div class="Active-honeypots">
             <h2>Active Honeypots</h2>
-            <button class="disable-button">Disable Honeypot</button>
             <table>
                 <tr>
                     <th>Honeypot Name</th>
                     <th>IP</th>
-                    <th>Log count</th>
-                    <th>Time active</th>
+                    <th>Status</th>
+                    <th>Action</th>
                 </tr>
                     <tbody id="active-hps"></tbody>
             </table>
 
-            <div>
-                <h2>       
 
-                </h2>
-            </div>
-            
+            </table>
             <button class="enable-button" onclick="toggle_popup()">Add Honeypot</button>
+            </div> <!-- closes Active-honeypots -->
+
             <div class="popup-overlay" id="popup">
                 <div class="popup-box">
                     <h2>Add a Honeypot</h2>
                     <button class="close-btn" onclick="toggle_popup()">Cancel</button>
-                    <button class="close-btn" onclick="toggle_popup()">Confirm</button>
+                    <button class="close-btn" id="add-cowrie">Confirm</button>
                 </div>
             </div>
-        </main>
+
+            <div class="popup-overlay" id="disabled-popup">
+                <div class="popup-box">
+                    <h2>Honeypot disabled</h2>
+                    <p id="disabled-popup-text"></p>
+                    <button class="close-btn" onclick="close_disabled_popup()">Close</button>
+                </div>
+            </div>
+            </main>
 
         <footer>
             <hr>

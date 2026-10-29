@@ -32,19 +32,50 @@ async function honeypot_table()
 
     body.innerHTML = "";
 
+    const MANAGED = /^cowrie_\d+$/;
+
     data.forEach(row => {
-    const tr = document.createElement('tr');
+        const tr = document.createElement('tr');
+        const action = MANAGED.test(row.name)
+        ? `<button class="disable-button" data-name="${row.name}">Disable</button>`
+        : '';
 
     tr.innerHTML = `
         <td>${row.name}</td>
         <td>${row.ip}</td>
         <td>${row.status}</td>
+        <td>${action}</td>
     `;
-
     body.appendChild(tr);
     });
     console.log("Table should be loaded");
 }
+
+function close_disabled_popup(){
+    document.getElementById('disabled-popup').classList.remove('active');
+}
+
+document.getElementById("active-hps").addEventListener("click", async (e) => {
+    const btn = e.target.closest(".disable-button");
+    if (!btn) return;
+
+    const name = btn.dataset.name;
+    try {
+        const response = await fetch(`/api/cowrie/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        const data = await response.json();
+
+        if (!response.ok) {
+            console.error("Failed to disable:", data.error);
+            return;
+        }
+
+        document.getElementById("disabled-popup-text").textContent = `${name} has been disabled and removed.`;
+        document.getElementById("disabled-popup").classList.add("active");
+        honeypot_table();
+    } catch (error) {
+        console.error("Error disabling honeypot:", error);
+    }
+});
 
 function toggle_popup()
 {
