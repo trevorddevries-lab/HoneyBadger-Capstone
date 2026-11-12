@@ -1,0 +1,16 @@
+Internal Network Documentation
+Last Updated: October 18, 2026
+
+Production Servers:
+web-prod-01: 192.168.10.20
+db-prod-01: 192.168.10.30
+backup-01: 192.168.10.40
+
+Network Configuration:
+Subnet: 192.168.10.0/24
+Gateway: 192.168.10.1
+DNS: 192.168.10.5
+
+Maintenance:
+Database backups run nightly.
+Web application maintained by IT.
