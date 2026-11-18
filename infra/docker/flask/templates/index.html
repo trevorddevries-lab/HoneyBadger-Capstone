@@ -1,89 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <title>HoneyPot Badger</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-
-    <body>
-        <header>
-            <h1>Honeypot Badger</h1>
-            <h4>Version 0.2.1 (Beta)</h4>
-            <div class="button-container">
-            <a href="http://localhost:9001/dashboard">
-            <button>Dashboard</button>
-            </a>
-            <a href="http://localhost:9001/logs">
-            <button>Logs</button>
-            </a>
-            <a href="http://localhost:9001/ai">
-            <button>AI agent</button>
-            </a>
-            <a href="/binary-analysis">
-            <button>Binary Analysis</button>
-            </a>
-            </div>
-        
-        </header>
-
-        <main>
-            <div class="help">
-            <table>
-                <tr>
-                <th>Dashboard</th>
-                <th>Logs</th>
-                <th>AI Agent</th>
-                </tr>
-                <tr>
-                    <td>Dashboard provides a snapshot of the active honeypot(s)</td>
-                    <td>Logs will show a table of all logs from active honeypots</td>
-                    <td>AI agent will show AI summarys of honeypot activity</td>
-                </tr>
-            </table>
-            </div>
-
-            <div class="Active-honeypots">
-            <h2>Active Honeypots</h2>
-            <table>
-                <tr>
-                    <th>Honeypot Name</th>
-                    <th>IP</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-                    <tbody id="active-hps"></tbody>
-            </table>
-
-
-            </table>
-            <button class="enable-button" onclick="toggle_popup()">Add Honeypot</button>
-            </div> <!-- closes Active-honeypots -->
-
-            <div class="popup-overlay" id="popup">
-                <div class="popup-box">
-                    <h2>Add a Honeypot</h2>
-                    <button class="close-btn" onclick="toggle_popup()">Cancel</button>
-                    <button class="close-btn" id="add-cowrie">Confirm</button>
-                </div>
-            </div>
-
-            <div class="popup-overlay" id="disabled-popup">
-                <div class="popup-box">
-                    <h2>Honeypot disabled</h2>
-                    <p id="disabled-popup-text"></p>
-                    <button class="close-btn" onclick="close_disabled_popup()">Close</button>
-                </div>
-            </div>
-            </main>
-
-        <footer>
-            <hr>
-            <h3>
-                Developed by Trevor De Vries and Eric Johnson
-                &copy; 2026<br>
-            </h3>
-        </footer>
-
-        <script src="{{ url_for('static', filename='js/Main.js') }}"></script>
-    </body>
-</html>
+{% extends "base.html" %}
+{% block title %}Command center{% endblock %}{% block breadcrumb %}command-center{% endblock %}
+{% block description %}Your perimeter, under observation. Deploy sensors and follow what comes next.{% endblock %}
+{% block content %}
+<div class="terminal-banner"><div><div class="prompt-line"><span>badger@local</span>:~$ ./observe</div><h2>The quiet side of the attack.</h2><p>Capture the intrusion. Inspect the artifact. Understand the intent.</p></div><pre class="terminal-art" aria-hidden="true">  /\___/\
+ [  &gt;_&lt;  ]
+  \_____/
+   BADGER</pre></div>
+<div class="metrics">
+<div class="metric"><span class="metric-icon">[+]</span><span class="metric-label">DEPLOYED SENSORS</span><span class="metric-value" id="sensor-total">--</span><span class="metric-hint">Cowrie instances</span></div>
+<div class="metric"><span class="metric-icon">[*]</span><span class="metric-label">RUNNING NOW</span><span class="metric-value green" id="sensor-running">--</span><span class="metric-hint">Ready for observation</span></div>
+<div class="metric"><span class="metric-icon">{ }</span><span class="metric-label">ANALYZED BINARIES</span><span class="metric-value" id="binary-total">--</span><span class="metric-hint">Completed Ghidra jobs</span></div>
+<div class="metric"><span class="metric-icon">[~]</span><span class="metric-label">ANALYSIS QUEUE</span><span class="metric-value" id="binary-pending">--</span><span class="metric-hint">Currently processing</span></div></div>
+<section class="panel"><div class="panel-header"><div><h2>Sensor fleet</h2><p class="activity-description">Your deployed honeypots and their current state.</p></div><button class="enable-button" onclick="toggle_popup()">+ Deploy sensor</button></div><div class="table-scroll"><table><thead><tr><th>Sensor name</th><th>Network address</th><th>State</th><th>Control</th></tr></thead><tbody id="active-hps"><tr class="empty-row"><td colspan="4">Connecting to Docker...</td></tr></tbody></table></div><div class="table-footer"><span>COWRIE / SSH</span><span>Original sensor protected</span></div><p id="fleet-error" class="error-message" role="status"></p></section>
+<div class="route-grid">
+<a class="route-card" href="/logs"><span class="route-arrow">↗</span><span class="route-code">01 / OBSERVE</span><h3>Follow the event stream</h3><p>Commands and source addresses from captured sessions.</p></a>
+<a class="route-card" href="/binary-analysis"><span class="route-arrow">↗</span><span class="route-code">02 / INSPECT</span><h3>Open the binary lab</h3><p>Static analysis, extracted strings, and executable reports.</p></a>
+<a class="route-card" href="/ai"><span class="route-arrow">↗</span><span class="route-code">03 / UNDERSTAND</span><h3>Connect the signals</h3><p>AI-assisted assessment of captured attacker activity.</p></a></div>
+<div class="popup-overlay" id="popup"><div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="deploy-title"><div class="eyebrow">NEW SENSOR</div><h2 id="deploy-title">Expand the perimeter.</h2><p>Create a new Cowrie instance on the honeypot network. Captured files feed the shared analysis pipeline.</p><p id="deploy-error" class="error-message" role="alert"></p><div class="popup-actions"><button class="close-btn" onclick="toggle_popup()">Cancel</button><button id="add-cowrie">Deploy sensor →</button></div></div></div>
+<div class="popup-overlay" id="disabled-popup"><div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="removed-title"><div class="eyebrow">FLEET UPDATE</div><h2 id="removed-title">Sensor removed.</h2><p id="disabled-popup-text"></p><div class="popup-actions"><button class="close-btn" onclick="close_disabled_popup()">Close</button></div></div></div>
+{% endblock %}{% block scripts %}<script src="{{ url_for('static', filename='js/Main.js') }}"></script>{% endblock %}

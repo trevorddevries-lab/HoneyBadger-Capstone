@@ -1,5 +1,5 @@
 from flask import Flask, request, jsonify, render_template
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import mysql.connector
 import os
 from openai import OpenAI
@@ -8,8 +8,16 @@ import docker
 import ipaddress
 import docker.errors
 import re
+from binary_ai import BinaryReports
+from binary_lab import BinaryLab
 
 app = Flask(__name__)
+binary_lab = BinaryLab('/app/cowrie-downloads', '/app/ghidra-reports', '/app/ghidra-requests')
+
+binary_reports = BinaryReports(
+    os.getenv('GHIDRA_REPORT_DIR', '/app/ghidra-reports'),
+    os.getenv('BINARY_AI_REPORT_DIR', '/app/binary-ai-reports'),
+    os.getenv('BINARY_AI_MODEL', 'gpt-4.1-mini'))
 
 docker_client = docker.from_env()
 
@@ -17,7 +25,22 @@ Network_Name = "honeypot_network"
 subnet = ipaddress.ip_network("192.168.10.0/24")
 reserved = ipaddress.ip_address("192.168.10.21") # first honeypot should be 192.168.10.22
 
-HOST_PROJECT_DIR = "/Users/erio/Documents/GitHub/HoneyBadger-Capstone/infra/docker"
+HOST_PROJECT_DIR = os.getenv("HOST_PROJECT_DIR", "")
+
+def host_project_dir():
+    if HOST_PROJECT_DIR:
+        return HOST_PROJECT_DIR
+    # Docker bind paths must be host paths, not paths inside Flask.
+    container = docker_client.containers.get("flask_app")
+    for mount in container.attrs.get("Mounts", []):
+        if mount.get("Destination") == "/app":
+            source = mount["Source"]
+            if re.match(r"^[A-Za-z]:", source):
+                windows_path = PureWindowsPath(source).parent
+                # Linux Docker Desktop daemon resolves host drives under this path.
+                return "/run/desktop/mnt/host/" + windows_path.drive[0].lower() + "/" + "/".join(windows_path.parts[1:])
+            return str(Path(source).parent)
+    raise RuntimeError("Set HOST_PROJECT_DIR to the host infra/docker directory")
 
 # just a test, remove before pushing 
 @app.route("/docker-test")
@@ -95,13 +118,20 @@ def create_cowrie():
         except docker.errors.ImageNotFound:
             docker_client.images.pull("cowrie/cowrie")
 
+        project_dir = host_project_dir()
         name = next_name()
+        # Create through the host share before Docker binds it; daemon-created
+        # directories can be root-owned and unwritable by Cowrie's nonroot UID.
+        log_directory = Path('/app/cowrie-logs') / name
+        log_directory.mkdir(parents=True, exist_ok=True)
+        log_directory.chmod(0o777)
         ip = next_ip()
 
         host_config = docker_client.api.create_host_config(
             binds={
-                f"{HOST_PROJECT_DIR}/cowrie-logs": {"bind": "/cowrie/var/log/cowrie", "mode": "rw"},
-                f"{HOST_PROJECT_DIR}/cowrie.cfg": {"bind": "/cowrie/cowrie-git/etc/cowrie.cfg", "mode": "rw"},
+                f"{project_dir}/cowrie-logs/{name}": {"bind": "/cowrie/cowrie-git/var/log/cowrie", "mode": "rw"},
+                f"{project_dir}/cowrie-downloads": {"bind": "/cowrie/cowrie-git/var/lib/cowrie/downloads", "mode": "rw"},
+                f"{project_dir}/cowrie.cfg": {"bind": "/cowrie/cowrie-git/etc/cowrie.cfg", "mode": "rw"},
             },
             network_mode=Network_Name,
         )
@@ -153,14 +183,93 @@ def logs():
 def ai():
     return render_template('AI.html')
 
+def capture_events():
+    directory = Path('/app/ghidra-reports/events')
+    paths = sorted(directory.glob('*.json'), key=lambda path: path.stat().st_mtime, reverse=True)[:100]
+    events = []
+    for path in paths:
+        try:
+            events.append(json.loads(path.read_text()))
+        except (OSError, ValueError):
+            continue
+    return sorted(events, key=lambda event: event.get('timestamp', ''), reverse=True)
+
+
+@app.route('/api/capture_events')
+def api_capture_events():
+    return jsonify(capture_events())
+
+
+@app.route('/api/analysis_jobs')
+def analysis_jobs():
+    directory = Path('/app/ghidra-reports/jobs')
+    jobs = []
+    for path in directory.glob('*.json'):
+        try:
+            jobs.append(json.loads(path.read_text()))
+        except (OSError, ValueError):
+            continue
+    return jsonify(sorted(jobs, key=lambda job: job.get('started', 0), reverse=True))
+
+
+@app.route('/api/binary/<digest>/ai-report', methods=['GET', 'POST'])
+def binary_ai_report(digest):
+    try:
+        if request.method == 'POST':
+            report = binary_reports.generate(digest, os.getenv('OPENAI_API_KEY'))
+        else:
+            report = binary_reports.get(digest)
+        return jsonify({'report': report})
+    except FileNotFoundError:
+        return jsonify({'error': 'No Ghidra report exists for this executable'}), 404
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 422
+    except RuntimeError:
+        return jsonify({'error': 'OPENAI_API_KEY is not configured'}), 503
+    except OSError:
+        app.logger.exception('Binary AI report storage failed')
+        return jsonify({'error': 'Unable to read or save the binary report'}), 500
+    except Exception as error:
+        app.logger.warning('Binary AI request failed: %s', type(error).__name__)
+        return jsonify({'error': 'AI report generation failed. Check API access and try again.'}), 502
+
+
+@app.route('/api/binaries')
+def binary_inventory():
+    return jsonify(binary_lab.inventory())
+
+
+@app.route('/api/binary/<digest>/analyze', methods=['POST'])
+def queue_binary_analysis(digest):
+    try:
+        status = binary_lab.queue(digest)
+        return jsonify({'sha256': digest, 'status': status}), 200 if status == 'complete' else 202
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    except FileNotFoundError:
+        return jsonify({'error': 'Captured artifact not found'}), 404
+    except OSError:
+        return jsonify({'error': 'Unable to queue analysis'}), 500
+
+
 @app.route('/binary-analysis')
 def binary_analysis():
-    report_path = Path('/app/ghidra-reports/test-analysis.json')
+    directory = Path('/app/ghidra-reports')
+    reports = sorted(p.stem for p in directory.glob('*.json')
+                     if re.fullmatch(r'[0-9a-f]{64}', p.stem))
+    selected = request.args.get('sha256')
+    if selected is not None and selected not in reports:
+        return jsonify({'error': 'Report not found'}), 404
+    if selected is None:
+        return render_template('binary_analysis.html', analysis=None, selected=None,
+                               reports=reports, events=capture_events(), error=None)
+    report_path = directory / ((selected + '.json') if selected else 'test-analysis.json')
 
     if not report_path.is_file():
         return render_template(
             'binary_analysis.html',
             analysis=None,
+            events=capture_events(),
             error='No Ghidra analysis report found.'
         )
 
@@ -171,6 +280,9 @@ def binary_analysis():
         return render_template(
             'binary_analysis.html',
             analysis=analysis,
+            events=capture_events(),
+            reports=reports,
+            selected=selected,
             error=None
         )
 
@@ -179,6 +291,7 @@ def binary_analysis():
         return render_template(
             'binary_analysis.html',
             analysis=None,
+            events=capture_events(),
             error='Unable to load the Ghidra analysis report.'
         )
     

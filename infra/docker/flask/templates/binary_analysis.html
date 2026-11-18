@@ -1,89 +1,16 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Binary Analysis - Honeypot Badger</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <header>
-        <h1>Binary Analysis</h1>
-        <div class="button-container">
-            <a href="/"><button>Home</button></a>
-            <a href="/dashboard"><button>Dashboard</button></a>
-            <a href="/logs"><button>Logs</button></a>
-            <a href="/ai"><button>AI Summary</button></a>
-        </div>
-    </header>
-
-    
-<main>
-    <h2>Ghidra Static Analysis</h2>
-    <p>
-        Analyze binaries captured by the Cowrie honeypot
-        using Ghidra's reverse-engineering engine.
-    </p>
-
-    {% if error %}
-        <p>{{ error }}</p>
-
-    {% elif analysis %}
-        <section>
-            <h2>Binary Information</h2>
-            <p>Filename: {{ analysis.filename }}</p>
-            <p>Format: {{ analysis.format }}</p>
-            <p>Architecture: {{ analysis.architecture }}</p>
-            <p>SHA-256: <code>{{ analysis.sha256 }}</code></p>
-        </section>
-
-        <section>
-            <h2>Analysis Summary</h2>
-            <p>Functions: {{ analysis.function_count_exported }}</p>
-            <p>Strings: {{ analysis.string_count_exported }}</p>
-        </section>
-
-        <section>
-            <h2>Identified Functions</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Function Name</th>
-                        <th>Memory Address</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for function in analysis.functions %}
-                    <tr>
-                        <td>{{ function.name }}</td>
-                        <td>{{ function.address }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </section>
-
-        <section>
-            <h2>Extracted Strings</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>String</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for string in analysis.strings %}
-                    <tr>
-                        <td>{{ string }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </section>
-    {% endif %}
-</main>
-
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Binary lab{% endblock %}{% block breadcrumb %}binary-lab{% endblock %}{% block heading %}Look beneath the payload<span class="accent">.</span>{% endblock %}{% block eyebrow %}EXECUTABLE FORENSICS{% endblock %}{% block pagecode %}HB / 05{% endblock %}
+{% block description %}Captured artifacts, static evidence, and AI-assisted interpretation. No payload execution required.{% endblock %}
+{% block content %}
+<div class="notice">Manual analysis mode. Capturing a file or opening this page never starts Ghidra or spends AI tokens. Run Ghidra first, then choose Generate AI Report for that hash.</div>
+<section class="panel"><div class="panel-header"><h2>Captured artifacts</h2><span class="panel-label">SELECT WHAT TO ANALYZE</span></div><div class="table-scroll"><table><thead><tr><th>SHA-256</th><th>Size</th><th>Ghidra status</th><th>Actions</th></tr></thead><tbody id="artifact-list"><tr class="empty-row"><td colspan="4">Loading captured hashes...</td></tr></tbody></table></div><div class="table-footer"><span>GHIDRA: LOCAL / NO TOKENS</span><span>AI: EXPLICIT GENERATION ONLY</span></div><p id="artifact-status" class="hint" role="status" aria-live="polite"></p></section>
+{% if error %}<div class="notice">{{ error }}</div>{% elif analysis %}
+<section class="panel"><div class="panel-header"><h2>Artifact identity</h2><span class="panel-label">GHIDRA / STATIC EXPORT</span></div><div class="panel-body"><dl class="analysis-meta"><div><dt>Filename</dt><dd>{{ analysis.filename }}</dd></div><div><dt>Executable format</dt><dd>{{ analysis.format }}</dd></div><div><dt>Architecture</dt><dd>{{ analysis.architecture }}</dd></div><div class="full"><dt>SHA-256 fingerprint</dt><dd><code>{{ analysis.sha256 }}</code></dd></div></dl></div></section>
+<div class="two-column"><div class="metric"><span class="metric-label">EXPORTED FUNCTIONS</span><span class="metric-value green">{{ analysis.function_count_exported }}</span><span class="metric-hint">Identified by Ghidra</span></div><div class="metric"><span class="metric-label">EXTRACTED STRINGS</span><span class="metric-value">{{ analysis.string_count_exported }}</span><span class="metric-hint">Static string evidence</span></div></div>
+{% if selected %}<section id="binary-ai" class="panel" data-sha256="{{ selected }}" style="margin-top:22px"><div class="panel-header"><h2>AI Binary Report</h2><button id="generate-binary-ai" type="button">Generate AI Report · uses tokens</button></div><div class="panel-body"><p class="notice">Selected metadata, function names, and strings are sent to OpenAI when you generate a report. Static evidence alone cannot prove malicious behavior or safety.</p><p id="binary-ai-status" class="hint" role="status" aria-live="polite">Loading saved report...</p><div id="binary-ai-output"></div></div></section>{% endif %}
+<div class="two-column"><details class="panel"><summary><span class="section-number">01</span> Function inventory / {{ analysis.function_count_exported }}</summary><div class="scroll-table"><table><thead><tr><th>Function</th><th>Address</th></tr></thead><tbody>{% for function in analysis.functions %}<tr><td>{{ function.name }}</td><td>{{ function.address }}</td></tr>{% endfor %}</tbody></table></div></details>
+<details class="panel"><summary><span class="section-number">02</span> Extracted strings / {{ analysis.string_count_exported }}</summary><div class="scroll-table"><table><thead><tr><th>String evidence</th></tr></thead><tbody>{% for string in analysis.strings %}<tr><td>{{ string }}</td></tr>{% endfor %}</tbody></table></div></details></div>
+{% endif %}
+<details class="panel"><summary><span class="section-number">03</span> Recent capture activity / {{ events|length }} events</summary><div class="panel-body"><p class="hint">Commands are attempts. Analysis requires captured bytes. Scripts and unsupported formats are retained without native executable analysis.</p><a class="hint" href="/api/analysis_jobs">View analysis job status ↗</a></div><div class="scroll-table"><table><thead><tr><th>Time</th><th>Event</th><th>Command / URL</th><th>Captured hash</th></tr></thead><tbody>{% for event in events %}<tr><td>{{ event.timestamp }}</td><td>{{ event.eventid }}</td><td>{{ event.input or event.url or event.message }}</td><td><code>{{ event.shasum or '' }}</code></td></tr>{% else %}<tr class="empty-row"><td colspan="4">No capture events yet.</td></tr>{% endfor %}</tbody></table></div></details>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/artifacts.js') }}" defer></script>{% if selected %}<script src="{{ url_for('static', filename='js/binary_analysis.js') }}" defer></script>{% endif %}{% endblock %}

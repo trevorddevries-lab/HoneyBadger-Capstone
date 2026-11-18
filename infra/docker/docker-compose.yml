@@ -12,7 +12,7 @@ services:
       honeypot_network:
         ipv4_address: 192.168.10.18
     volumes:
-      - ./cowrie-logs:/cowrie/var/log/cowrie
+      - ./cowrie-logs:/cowrie/cowrie-git/var/log/cowrie
       - ./cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg
       - ./cowrie-downloads:/cowrie/cowrie-git/var/lib/cowrie/downloads
       # - ./output.ini:/cowrie/etc/cowrie/output.ini
@@ -21,12 +21,16 @@ services:
 
   ghidra_analyzer:
     image: honeypot-ghidra:latest
+    build: ./ghidra
     container_name: ghidra_analyzer
     volumes:
       - ./cowrie-downloads:/analysis/samples:ro
       - ./ghidra/output:/analysis/output
       - ./ghidra/scripts:/analysis/scripts:ro
-    command: ["sleep", "infinity"]
+      - ./cowrie-logs:/analysis/logs:ro
+      - ./ghidra/requests:/analysis/requests
+    command: ["python3", "/analysis/worker.py"]
+    restart: unless-stopped
     network_mode: "none"
     mem_limit: 4g
     cpus: 2.0
@@ -55,10 +59,14 @@ services:
       - .env
     volumes:
       - ./flask:/app
+      - ./cowrie-logs:/app/cowrie-logs
       - /var/run/docker.sock:/var/run/docker.sock
       - ./ghidra/output:/app/ghidra-reports:ro
+      - ./binary-ai-reports:/app/binary-ai-reports
+      - ./cowrie-downloads:/app/cowrie-downloads:ro
+      - ./ghidra/requests:/app/ghidra-requests
     environment:
-      - HOST_PROJECT_DIR=${HOST_PROJECT_DIR}
+      - HOST_PROJECT_DIR=${HOST_PROJECT_DIR:-}
     networks:
       honeypot_network:
         ipv4_address: 192.168.10.20

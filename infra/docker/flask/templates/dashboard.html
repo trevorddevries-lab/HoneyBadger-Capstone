@@ -1,86 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-
-<body>
-    <header>
-        <h1>Dashboard</h1>
-        <div class="button-container">
-        <a href="http://localhost:9001/">
-        <button>Home</button>
-        </a>
-        <a href="http://localhost:9001/logs">
-            <button>Logs</button>
-        </a>
-        <a href="http://localhost:9001/ai">
-        <button>AI agent</button>
-        </a>
-        <a href="/binary-analysis">
-        <button>Binary Analysis</button>
-        </a>
-    </div>
-    </header>
-
-    <main>
-        <h2>Welcome to dashboard</h2>
-
-        <!--Table for the active sessions-->
-        <div class="card">
-            <h3>Active Sessions</h3>
-            <table border="1">
-                <thead>
-                    <tr>
-                        <th>IP</th>
-                        <th>Start Time</th>
-                        <th>End Time</th>
-                    </tr>
-                </thead>
-                <tbody id="sessions-body"></tbody>
-            </table>
-        </div>
-
-        <!--Top IPs table-->
-        <div class="card">
-            <h3>Top Attackers (IP addresses)</h3>
-            <table border="1">
-                <thead>
-                    <tr>
-                        <th>IP</th>
-                        <th>Attempts</th>
-                    </tr>
-                </thead>
-                <tbody id="ip-body"></tbody>
-            </table>
-        </div>
-
-        <!--Attack Summary-->
-        <div class="card">
-            <h3>Attack Summary</h3>
-            <table border="1">
-                <thead>
-                    <tr>
-                        <th>Status</th>
-                        <th>Count</th>
-                    </tr>
-                </thead>
-                <tbody id="attack-body"></tbody>
-            </table>
-        </div>
-    </main>
-
-    <footer>
-    <hr>
-        <h3>
-        Developed by Trevor De Vries and Eric Johnson
-        &copy; 2026<br>
-        </h3>
-    </footer>
-    <!-- Ts should load the javascript file-->
-    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Telemetry{% endblock %}{% block breadcrumb %}telemetry{% endblock %}{% block heading %}Read the perimeter<span class="accent">.</span>{% endblock %}{% block eyebrow %}NETWORK TELEMETRY{% endblock %}{% block pagecode %}HB / 02{% endblock %}
+{% block description %}Sensor health, recurring source addresses, and captured command volume at a glance.{% endblock %}
+{% block content %}<div class="metrics">
+<div class="metric"><span class="metric-label">DEPLOYED SENSORS</span><span class="metric-value" id="sensor-total">--</span><span class="metric-hint">Cowrie instances</span></div>
+<div class="metric"><span class="metric-label">RUNNING NOW</span><span class="metric-value green" id="sensor-running">--</span><span class="metric-hint">Current container state</span></div>
+<div class="metric"><span class="metric-label">SOURCE ADDRESSES</span><span class="metric-value" id="source-total">--</span><span class="metric-hint">With captured commands</span></div>
+<div class="metric"><span class="metric-label">CAPTURED COMMANDS</span><span class="metric-value" id="command-total">--</span><span class="metric-hint">Across observed sources</span></div></div>
+<section class="panel"><div class="panel-header"><h2>Sensor state</h2><span class="small-note">DOCKER TELEMETRY</span></div><div class="table-scroll"><table><thead><tr><th>Sensor</th><th>Network address</th><th>State</th></tr></thead><tbody id="sessions-body"></tbody></table></div></section>
+<div class="two-column"><section class="panel"><div class="panel-header"><h2>Frequent sources</h2><span class="small-note">TOP 10</span></div><div class="table-scroll"><table><thead><tr><th>Source address</th><th>Sessions</th></tr></thead><tbody id="ip-body"></tbody></table></div></section>
+<section class="panel"><div class="panel-header"><h2>Command activity</h2><span class="small-note">BY SOURCE</span></div><div class="table-scroll"><table><thead><tr><th>Source address</th><th>Commands</th></tr></thead><tbody id="attack-body"></tbody></table></div></section></div>
+{% endblock %}{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

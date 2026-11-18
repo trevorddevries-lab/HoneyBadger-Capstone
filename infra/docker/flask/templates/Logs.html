@@ -1,52 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Honeypot Badger</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <header>
-        <h1>Logs</h1>
-        <div class="button-container">
-        <a href="http://localhost:9001/">
-        <button>Home</button>
-        </a>
-        <a href="http://localhost:9001/dashboard">
-            <button>Dashboard</button>
-        </a>
-        <a href="http://localhost:9001/ai">
-        <button>AI agent</button>
-        </a>
-        <a href="/binary-analysis">
-        <button>Binary Analysis</button>
-        </a>
-    </div>
-    </header>
-
-    <main>
-        <h2>Welcome to Logs</h2>
-
-        <table id="logTable" border="1">
-            <thead>
-                <tr>
-                    <th>Time</th>
-                    <th>IP</th>
-                    <th>Command</th>
-                </tr>
-            </thead>
-            <tbody id="logs-body"></tbody>
-        </table>
-    </main>
-
-    <footer>
-    <hr>
-        <h3>
-        Developed by Trevor De Vries and Eric Johnson
-        &copy; 2026<br>
-        </h3>
-    </footer>
-<script src="{{ url_for('static', filename='js/logs.js') }}"></script>
-    </body>
-</html>
+{% extends "base.html" %}
+{% block title %}Event stream{% endblock %}{% block breadcrumb %}event-stream{% endblock %}{% block heading %}Every command leaves a trace<span class="accent">.</span>{% endblock %}{% block eyebrow %}SESSION FORENSICS{% endblock %}{% block pagecode %}HB / 03{% endblock %}
+{% block description %}Inspect the latest 50 records from captured Cowrie sessions. Refreshes every five seconds.{% endblock %}
+{% block content %}<section class="panel"><div class="panel-header"><h2>Command stream</h2><div class="toolbar"><label class="search-label" for="log-filter">FILTER</label><input id="log-filter" type="search" placeholder="Source address or command..." autocomplete="off"></div></div><div class="table-scroll"><table id="logTable"><thead><tr><th>Session started</th><th>Source address</th><th>Captured command</th></tr></thead><tbody id="logs-body"><tr class="empty-row"><td colspan="3">Loading captured activity...</td></tr></tbody></table></div><div class="table-footer"><span id="log-count">AWAITING DATA</span><span id="log-updated">REFRESH / 5s</span></div></section><div class="notice">Session timestamps indicate connection start. Empty command records can represent sessions with no captured input.</div>
+{% endblock %}{% block scripts %}<script src="{{ url_for('static', filename='js/logs.js') }}"></script>{% endblock %}

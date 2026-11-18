@@ -3,7 +3,7 @@ FROM eclipse-temurin:25-jdk-noble
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    wget unzip ca-certificates && \
+    wget unzip ca-certificates python3 && \
     rm -rf /var/lib/apt/lists/*
 
 ARG GHIDRA_VERSION=12.2
@@ -21,7 +21,9 @@ RUN useradd -m -u 10001 analyzer && \
     mkdir -p /analysis/output /analysis/projects && \
     chown -R analyzer:analyzer /analysis
 
+COPY worker.py /analysis/worker.py
+
 USER analyzer
 WORKDIR /analysis
 
-CMD ["sleep", "infinity"]
+CMD ["python3", "/analysis/worker.py"]

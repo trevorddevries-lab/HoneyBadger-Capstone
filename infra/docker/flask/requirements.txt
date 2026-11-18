@@ -4,3 +4,4 @@ openai
 mysql-connector-python
 python-dotenv
 docker
+pydantic>=2,<3

@@ -1,66 +1,23 @@
-
-// active sessions table 
-async function active_sessions() 
-{
-    console.log("Loading the sessions table function");
-
-    const response = await fetch('api/hps');
-    const data = await response.json();
-    if(!response.ok) {
-        console.log("Failed to fetch data");
-    }
-
-    const body = document.getElementById("sessions-body");
-
-    body.innerHTML = "";
-
-    data.forEach(row => {
-    const tr = document.createElement('tr');
-
-    tr.innerHTML = `
-        <td>${row.name}</td>
-        <td>${row.ip}</td>
-        <td>${row.status}</td>
-    `;
-    
-    body.appendChild(tr);
-    });
-    console.log("Table should be loaded");
+function makeCell(row, value) { const cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell); return cell; }
+async function loadTable(endpoint, bodyId, fields, onData) {
+    const body = document.getElementById(bodyId);
+    try {
+        const response = await fetch(endpoint); if (!response.ok) throw new Error('Telemetry unavailable.');
+        const data = await response.json(); body.replaceChildren();
+        data.forEach(item => { const row = document.createElement('tr'); fields.forEach(field => {
+            const cell = makeCell(row, item[field] ?? '—');
+            if (field === 'status') { const pill = document.createElement('span'); pill.className = 'status-pill' + (item[field] === 'running' ? '' : ' stopped'); pill.textContent = item[field]; cell.replaceChildren(pill); }
+        }); body.appendChild(row); });
+        if (!data.length) { const row = document.createElement('tr'); row.className = 'empty-row'; makeCell(row, 'No captured activity yet.').colSpan = fields.length; body.appendChild(row); }
+        if (onData) onData(data);
+    } catch { body.replaceChildren(); const row = document.createElement('tr'); row.className = 'error-row'; makeCell(row, 'Telemetry unavailable. Retrying shortly.').colSpan = fields.length; body.appendChild(row); }
 }
-// Top IPS
-async function loadTopIPs()
-{
-    const res = await fetch('/api/top_ips');
-    const data = await res.json();
-
-    console.log(data);
-
-    const body = document.getElementById('ip-body');
-    body.innerHTML = '';
-
-    data.forEach(row => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${row.src_ip}</td><td>${row.count}</td>`;
-        body.appendChild(tr);
+function refresh() {
+    loadTable('/api/hps','sessions-body',['name','ip','status']);
+    loadTable('/api/top_ips','ip-body',['src_ip','count']);
+    loadTable('/api/summary','attack-body',['ip','count'], data => {
+        document.getElementById('source-total').textContent = String(data.length).padStart(2,'0');
+        document.getElementById('command-total').textContent = String(data.reduce((total,row) => total + Number(row.count || 0), 0)).padStart(2,'0');
     });
 }
-
-// attack summary
-async function loadSummary(){
-    const res = await fetch('/api/summary');
-    const data = await res.json();
-
-    const body = document.getElementById('attack-body');
-    body.innerHTML = '';
-
-    data.forEach(row => {
-        const status = row.success === 1 ? "SUCCESS" : "FAIL";
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${status}</td><td>${row.count}</td>`;
-        body.appendChild(tr);
-    });
-}
-
-active_sessions();
-loadTopIPs();
-loadSummary();
+refresh(); setInterval(refresh,15000);
