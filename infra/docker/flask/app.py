@@ -2,7 +2,6 @@ from flask import Flask, request, jsonify, render_template
 from pathlib import Path, PureWindowsPath
 import mysql.connector
 import os
-from openai import OpenAI
 import json
 import docker
 import ipaddress
@@ -10,8 +9,11 @@ import docker.errors
 import re
 from binary_ai import BinaryReports
 from binary_lab import BinaryLab
+from log_ai import LogReports, collect_logs
 
 app = Flask(__name__)
+log_reports = LogReports(os.getenv("LOG_AI_REPORT_DIR", "/app/log-ai-reports"),
+                         os.getenv("LOG_AI_MODEL", "gpt-4.1-mini"))
 binary_lab = BinaryLab('/app/cowrie-downloads', '/app/ghidra-reports', '/app/ghidra-requests')
 
 binary_reports = BinaryReports(
@@ -380,79 +382,33 @@ def get_honeypots():
 # AI Route
 #-------------
 
-@app.route('/api/ai_summary')
+@app.route('/api/ai_summary', methods=['GET', 'POST'])
 def ai_summary():
+    # GET only retrieves a saved report. Generation is an explicit POST.
+    if request.method == 'GET':
+        report = log_reports.latest()
+        if request.args.get('download') == '1' and report:
+            response = jsonify(report)
+            response.headers['Content-Disposition'] = 'attachment; filename="badger-log-report-' + report['report_id'] + '.json"'
+            return response
+        return jsonify({'report': report})
     conn = None
     try:
-        api_key = os.getenv("OPENAI_API_KEY")
-
-        if not api_key:
-            return jsonify({"error": "OPENAI_API_KEY not set"}), 500
-        
-        client = OpenAI(api_key=api_key)
-        
         conn = get_db()
-        cursor = conn.cursor(dictionary=True)
-
-        cursor.execute("""
-            SELECT 
-                s.starttime AS timestamp,
-                s.ip AS src_ip,
-                i.input
-            FROM sessions s
-            JOIN input i ON s.id = i.session
-            ORDER BY s.starttime DESC
-            LIMIT 20
-        """)
-
-        logs = cursor.fetchall()
-
-        if not logs:
-            return jsonify({"summary": "No logs available"})
-
-        log_text = "\n".join([
-            f"{log['timestamp']} - {log['src_ip']} - {log['input']}"
-            for log in logs
-        ])
-
-        response = client.responses.create(
-            model="gpt-4.1-mini",
-            input=f"""
-You are a cybersecurity analyst.
-
-Return your answer as JSON with:
-- threat_level (Low, Medium, High)
-- summary (short paragraph)
-- patterns (list)
-- recommendations (list)
-
-Logs:
-{log_text}
-"""
-        )
-
-        summary = response.output[0].content[0].text.strip()
-
-        if summary.startswith("```"):
-            summary = summary.strip("`")          # remove backticks
-            summary = summary.replace("json", "", 1).strip()
-        
-        try:
-            parsed = json.loads(summary)
-            return jsonify(parsed)
-        except json.JSONDecodeError:
-            return jsonify({
-                "threat_level": "unknown",
-                "summary": summary,
-                "patterns": [],
-                "recommendations": []
-            })
-
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
-
+        rows = collect_logs(conn)
+        conn.close()
+        conn = None
+        report, cached = log_reports.generate(rows, os.getenv('OPENAI_API_KEY'))
+        return jsonify({'report': report, 'cached': cached})
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 422
+    except RuntimeError:
+        return jsonify({'error': 'OPENAI_API_KEY is not configured'}), 503
+    except Exception as error:
+        app.logger.warning('Log report generation failed: %s', type(error).__name__)
+        return jsonify({'error': 'Unable to generate the log report. Check database/API access and try again.'}), 502
     finally:
-        if conn:
+        if conn is not None:
             conn.close()
 
 if __name__ == "__main__":

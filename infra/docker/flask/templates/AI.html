@@ -1,5 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Threat intelligence{% endblock %}{% block breadcrumb %}threat-intelligence{% endblock %}{% block heading %}Turn activity into intelligence<span class="accent">.</span>{% endblock %}{% block eyebrow %}AI-ASSISTED TRIAGE{% endblock %}{% block pagecode %}HB / 04{% endblock %}
-{% block description %}A second perspective on the commands crossing your perimeter. Evidence first, interpretation second.{% endblock %}
-{% block content %}<div class="terminal-banner"><div><div class="prompt-line"><span>badger@local</span>:~$ analyze --source sessions</div><h2>Find the pattern in the noise.</h2><p>Assess the latest 20 command records with OpenAI.</p></div><button id="run-log-analysis" type="button">Run threat analysis →</button></div><div class="notice">AI summaries are assessments, not confirmed verdicts. Review the source events before acting.</div><section class="panel"><div class="panel-header"><h2>Threat assessment</h2><span class="small-note">SESSION INTELLIGENCE</span></div><div class="panel-body"><p id="ai-status" class="hint" role="status" aria-live="polite">Ready when you are.</p><div id="ai-output" class="ai-output"><p class="muted">No analysis in this browser yet. Run an assessment to review threat level, behavioral patterns, and recommended next steps.</p></div></div></section>
-{% endblock %}{% block scripts %}<script src="{{ url_for('static', filename='js/ai.js') }}"></script>{% endblock %}
+{% block title %}Threat intelligence{% endblock %}
+{% block breadcrumb %}threat-intelligence{% endblock %}
+{% block heading %}Turn activity into intelligence<span class="accent">.</span>{% endblock %}
+{% block eyebrow %}EVIDENCE-BASED ATTACK REPORT{% endblock %}
+{% block pagecode %}HB / 04{% endblock %}
+{% block description %}Investigate attacker behavior, observed tools, possible AI-related indicators, and practical defensive controls.{% endblock %}
+{% block content %}
+<div class="terminal-banner"><div><div class="prompt-line"><span>badger@local</span>:~$ analyze --source cowrie --evidence</div><h2>Understand the attack. Defend the real system.</h2><p>Up to 100 commands, 60 authentication events, and 40 downloads. Authentication password fields are excluded.</p></div><button id="run-log-analysis" type="button">Generate report · uses tokens</button></div>
+<div class="notice">AI use is an assessment of indicators, not a reliable attribution verdict. Automation, fast commands, and polished scripts alone do not prove AI involvement. Mitigations are recommendations for production systems; nothing is applied automatically.</div>
+<section class="panel"><div class="panel-header"><h2>Attack investigation report</h2><div class="toolbar" id="report-actions" hidden><button class="secondary" id="print-log-report" type="button">Print / PDF</button><a class="button secondary" href="/api/ai_summary?download=1">Export JSON</a></div></div><div class="panel-body"><p id="ai-status" class="hint" role="status" aria-live="polite">Loading saved report. No tokens used.</p><div id="ai-output" class="ai-output"><p class="muted">Generate an evidence-linked report to review attack stages, observed tools, AI-related indicators, and recommended mitigation tools.</p></div></div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/ai.js') }}?v=investigation-1"></script>{% endblock %}

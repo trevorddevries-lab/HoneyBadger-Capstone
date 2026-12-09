@@ -6,6 +6,36 @@ they do not imply a published release or Git commit.
 
 ## Unreleased
 
+### 2026-12-08 — Expanded AI attack reports for final meeting
+
+- Replaced the short command-only AI summary with an evidence-linked attack
+  investigation report in Threat intelligence (`/ai`); binary analysis behavior
+  remains unchanged.
+- Added bounded collection of up to 100 commands, 60 authentication events,
+  and 40 downloads using event timestamps. Authentication password fields are
+  excluded; commands/URLs can still contain sensitive content.
+- Added a conservative observed-tool inventory, attack-stage findings, objective,
+  event timeline, source/session coverage, mitigation-tool plans with official
+  documentation, next steps, and explicit limitations.
+- Separated possible automation from possible AI-related indicators. Explicit
+  AI-client/API/SDK references can support a possible indicator, never confirmed
+  authorship. Ordinary automation and echoed AI brand names are not sufficient.
+- Added structured output, evidence-reference validation, input/output bounds,
+  provider timeouts, and separate on-demand POST generation. GET only retrieves
+  saved reports and cannot spend tokens. Unchanged evidence reuses the cache.
+- Added persistent Git-ignored log reports, Print/PDF controls, and JSON export.
+  Updated report rendering to preserve untrusted input as text.
+- Added feature documentation and final-meeting talking points in
+  `infra/docker/flask/LOG_AI.md`. No empirical AI-detector accuracy is claimed.
+- All 30 Flask/report tests passed, including new AI-indicator, tool parsing,
+  evidence, cache, error, and read-only retrieval checks. JavaScript syntax and
+  whitespace checks passed.
+- Verified two bounded live report generations (initial and refined policy)
+  against 31 existing historical records. Both returned no specific AI indicators;
+  repeat requests reused saved output. No new attack traffic was generated.
+- Verified the saved report, clickable evidence timeline, and JSON download in
+  the browser. Temporary preview/database services were stopped after checks.
+
 ### 2026-11-15 — All running Docker containers stopped
 
 - Stopped every running Docker container at the user's request and verified

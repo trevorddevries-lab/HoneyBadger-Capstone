@@ -65,6 +65,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./ghidra/output:/app/ghidra-reports:ro
       - ./binary-ai-reports:/app/binary-ai-reports
+      - ./log-ai-reports:/app/log-ai-reports
       - ./cowrie-downloads:/app/cowrie-downloads:ro
       - ./ghidra/requests:/app/ghidra-requests
     environment:

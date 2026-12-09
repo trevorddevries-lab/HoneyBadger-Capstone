@@ -249,3 +249,5 @@ infra/docker/cowrie-logs/
 infra/docker/ghidra/output/
 infra/docker/binary-ai-reports/
 infra/docker/ghidra/requests/
+
+infra/docker/log-ai-reports/
