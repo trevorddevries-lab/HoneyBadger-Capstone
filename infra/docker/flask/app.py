@@ -10,6 +10,7 @@ import re
 from binary_ai import BinaryReports
 from binary_lab import BinaryLab
 from log_ai import LogReports, collect_logs
+import posixpath
 
 app = Flask(__name__)
 log_reports = LogReports(os.getenv("LOG_AI_REPORT_DIR", "/app/log-ai-reports"),
@@ -44,6 +45,127 @@ def host_project_dir():
             return str(Path(source).parent)
     raise RuntimeError("Set HOST_PROJECT_DIR to the host infra/docker directory")
 
+#honeypot file stuff
+EXPLORER_ROOT = "/cowrie/cowrie-git"
+EXPLORER_MAX_ENTRIES = 500
+
+# Container view: real files inside the sensor (distroless image, so use its Python)
+LIST_SCRIPT = """
+import json, os, sys
+path = sys.argv[1]
+root = os.path.realpath(sys.argv[2])
+real = os.path.realpath(path)
+if real != root and not real.startswith(root + '/'):
+    sys.exit(3)
+out = []
+with os.scandir(path) as it:
+    for e in it:
+        try:
+            st = e.stat(follow_symlinks=False)
+        except OSError:
+            continue
+        kind = 'link' if e.is_symlink() else 'dir' if e.is_dir(follow_symlinks=False) else 'file'
+        out.append({'name': e.name, 'type': kind, 'size': st.st_size, 'modified': int(st.st_mtime)})
+print(json.dumps(out))
+"""
+
+# Attacker view: walk Cowrie's fake filesystem (fs.pickle)
+# Node layout: [name, type, uid, gid, size, mode, ctime, contents, target, realfile]
+# Types: 0 = symlink, 1 = directory, anything else = file
+ATTACKER_SCRIPT = """
+import configparser, json, os, pickle, sys
+BASE = '/cowrie/cowrie-git'
+want = sys.argv[1]
+
+def fs_path():
+    try:
+        cp = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
+        cp.read([BASE + '/etc/cowrie.cfg.dist', BASE + '/etc/cowrie.cfg'])
+        p = cp.get('shell', 'filesystem')
+        return p if os.path.isabs(p) else os.path.join(BASE, p)
+    except Exception:
+        return BASE + '/share/cowrie/fs.pickle'
+
+class Restricted(pickle.Unpickler):
+    def find_class(self, module, name):
+        raise pickle.UnpicklingError('globals are not allowed')
+
+with open(fs_path(), 'rb') as f:
+    node = Restricted(f, encoding='utf8').load()
+
+for part in [p for p in want.split('/') if p]:
+    nxt = None
+    for child in (node[7] or []):
+        if child[0] == part:
+            nxt = child
+            break
+    if nxt is None:
+        sys.exit(4)
+    node = nxt
+if node[1] != 1:
+    sys.exit(5)
+
+out = []
+for c in (node[7] or []):
+    kind = 'dir' if c[1] == 1 else 'link' if c[1] == 0 else 'file'
+    item = {'name': c[0], 'type': kind, 'size': int(c[4] or 0), 'modified': int(c[6] or 0)}
+    if kind == 'link' and c[8]:
+        item['target'] = c[8]
+    out.append(item)
+print(json.dumps(out))
+"""
+
+
+@app.route('/api/hps/<name>/files')
+def honeypot_files(name):
+    if 'cowrie' not in name:   # same filter /api/hps uses
+        return jsonify({'error': 'Not a honeypot sensor'}), 403
+    view = request.args.get('view', 'attacker')
+    if view not in ('attacker', 'container'):
+        return jsonify({'error': 'Unknown view'}), 400
+
+    raw = request.args.get('path') or ('/' if view == 'attacker' else EXPLORER_ROOT)
+    if view == 'attacker':
+        path = posixpath.normpath('/' + raw.lstrip('/'))
+        script, args = ATTACKER_SCRIPT, [path]
+    else:
+        path = posixpath.normpath(raw)
+        if path != EXPLORER_ROOT and not path.startswith(EXPLORER_ROOT + '/'):
+            return jsonify({'error': 'Path is outside the sensor directory'}), 400
+        script, args = LIST_SCRIPT, [path, EXPLORER_ROOT]
+
+    try:
+        container = docker_client.containers.get(name)
+        if container.status != 'running':
+            return jsonify({'error': 'Start this sensor to browse its files.'}), 409
+        # List args, not a shell string, so the path can't inject commands
+        result = container.exec_run(['python3', '-c', script, *args], demux=True)
+        code = result.exit_code
+        stdout, stderr = result.output
+    except docker.errors.NotFound:
+        return jsonify({'error': 'Honeypot not found'}), 404
+    except docker.errors.APIError as error:
+        app.logger.warning('Sensor file listing failed: %s', error)
+        return jsonify({'error': 'Unable to read this directory.'}), 500
+
+    if code == 4:
+        return jsonify({'error': 'Path not found in the attacker filesystem'}), 404
+    if code == 5:
+        return jsonify({'error': 'Not a directory'}), 400
+    if code != 0 or not stdout:
+        app.logger.warning('Sensor file listing failed (%s): %s', code, (stderr or b'')[:300])
+        return jsonify({'error': 'Unable to read this directory.'}), 500
+    try:
+        entries = json.loads(stdout)
+    except ValueError:
+        return jsonify({'error': 'Unable to read this directory.'}), 500
+
+    entries.sort(key=lambda e: (e['type'] != 'dir', e['name'].lower()))
+    truncated = len(entries) > EXPLORER_MAX_ENTRIES
+    entries = entries[:EXPLORER_MAX_ENTRIES]
+    for e in entries:
+        e['path'] = posixpath.join(path, e['name'])
+    return jsonify({'path': path, 'view': view, 'entries': entries, 'truncated': truncated})
 # just a test, remove before pushing 
 @app.route("/docker-test")
 def docker_test():

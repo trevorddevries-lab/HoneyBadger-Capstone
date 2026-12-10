@@ -20,9 +20,9 @@ echo "                   |___/           "
 echo " " 
 echo "============================================================"
 
-echo "-----Starting Honeypot Badger (Beta)-----"
+echo "-----Starting Honeypot Badger (Full Release)-----"
 echo "by Trevor Devries and Eric Johnson"
-echo "------Version 0.2-----------------"
+echo "------Version 1.0-----------------"
 
 
 echo "Running honeypot..."

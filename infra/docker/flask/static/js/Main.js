@@ -9,6 +9,7 @@ async function honeypot_table() {
         fleet.replaceChildren();
         data.forEach(sensor => {
             const row = document.createElement('tr');
+            row.className = 'sensor-row'; row.tabIndex = 0; row.dataset.sensor = sensor.name; row.title = 'Browse files';
             cell(row, sensor.name); cell(row, sensor.ip || 'Not assigned');
             const state = document.createElement('span');
             state.className = 'status-pill' + (sensor.status === 'running' ? '' : ' stopped');
