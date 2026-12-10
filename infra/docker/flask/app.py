@@ -234,6 +234,20 @@ def next_name():
     while f"cowrie_{n}" in names:
         n += 1
     return f"cowrie_{n}"
+
+TEMPLATE_SENSOR = "cowrie_honeypot"
+LOG_DEST = "/cowrie/cowrie-git/var/log/cowrie"
+
+def template_binds():
+    """Bind mounts of the original sensor, keyed by container path."""
+    template = docker_client.containers.get(TEMPLATE_SENSOR)
+    binds = {}
+    for mount in template.attrs.get("Mounts", []):
+        if mount.get("Type") != "bind" or mount["Destination"] == LOG_DEST:
+            continue
+        mode = "rw" if mount.get("RW") else "ro"
+        binds[mount["Destination"]] = f"{mount['Source']}:{mount['Destination']}:{mode}"
+    return binds
 @app.route("/api/cowrie", methods=["POST"])
 def create_cowrie():
     try:
@@ -251,17 +265,23 @@ def create_cowrie():
         log_directory.chmod(0o777)
         ip = next_ip()
 
-        host_config = docker_client.api.create_host_config(
-            binds={
-                f"{project_dir}/cowrie-logs/{name}": {"bind": "/cowrie/cowrie-git/var/log/cowrie", "mode": "rw"},
-                f"{project_dir}/cowrie-downloads": {"bind": "/cowrie/cowrie-git/var/lib/cowrie/downloads", "mode": "rw"},
-                f"{project_dir}/cowrie.cfg": {"bind": "/cowrie/cowrie-git/etc/cowrie.cfg", "mode": "rw"},
-            },
-            network_mode=Network_Name,
+                # Start from the original sensor's mounts, then apply the per-sensor ones on top
+        binds = template_binds()
+        binds[LOG_DEST] = f"{project_dir}/cowrie-logs/{name}:{LOG_DEST}:rw"
+        binds["/cowrie/cowrie-git/var/lib/cowrie/downloads"] = f"{project_dir}/cowrie-downloads:/cowrie/cowrie-git/var/lib/cowrie/downloads:rw"
+        binds["/cowrie/cowrie-git/etc/cowrie.cfg"] = f"{project_dir}/cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg:rw"
+
+        endpoint_config = docker_client.api.create_endpoint_config(
+            ipv4_address=ip
         )
+
         networking_config = docker_client.api.create_networking_config({
-            Network_Name: docker_client.api.create_endpoint_config(ipv4_address=ip)
+            Network_Name: endpoint_config
         })
+
+        host_config = docker_client.api.create_host_config(
+            binds=list(binds.values())
+        )
 
         created = docker_client.api.create_container(
             image="cowrie/cowrie",
