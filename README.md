@@ -489,7 +489,7 @@ mitigation. See [the design review backlog](DESIGN_REVIEW.md).
 
 ```text
 README.md                         Product and operations guide
-CHANGELOG.md                      Development history and source notes
+CHANGELOG.md                      Dated development log
 DESIGN_REVIEW.md                   Usability/security backlog
 backend/, honeypot/               Earlier placeholder directories
 infra/
@@ -523,7 +523,7 @@ them as drop-in live ingestion services.
 
 Development began in early 2026, with a working capture/database/dashboard/AI
 prototype during spring, sensor management and Ghidra integration in autumn,
-and deeper evidence-linked reporting in December. See [CHANGELOG.md](CHANGELOG.md)
-for dated milestones, the historical report evidence, and differences between
-early screenshots and the current product. Entries document development, not
-formal production releases or certified security/AI-detection results.
+and deeper evidence-linked reporting in December. [CHANGELOG.md](CHANGELOG.md)
+tracks the development milestones, integration work, and verification results.
+The current platform builds on the original four-container spring prototype
+with a terminal-style console, manual Ghidra jobs, and separate log/binary AI reports.

@@ -1,21 +1,18 @@
-### 2026-12-17 — Complete product guide and historical changelog
+# Changelog
 
-- Replaced the short root README with an end-to-end product/operations guide:
-  architecture, requirements, environment setup, builds, console workflows,
-  authorized SSH/SFTP capture, manual Ghidra requests, explicit AI generation,
-  persistence, APIs, testing, troubleshooting, and known deployment limitations.
-- Documented important current behavior: dynamic sensors are outside Compose
-  lifecycle management, have no default host SSH port, and do not inherit the
-  original sensor's additional decoy filesystem mounts.
-- Reviewed all six pages of the supplied image-based Report.pdf. Added earlier
-  architecture, startup, database, dashboard, log-viewing, and AI-summary milestones,
-  cross-referenced with dated Git history from February through November.
-- Preserved the existing November/December development entries. Historical
-  dates use recorded evidence rather than fabricated release dates; undated
-  report screenshots are not presented as exact implementation dates.
-- Checked documentation against current source, repository paths, and history.
-  This update changes documentation only and does not generate reports or start
-  project services.
+Development notes and project milestones. Dates describe development activity,
+not formal software releases.
+
+### 2026-12-17 — Product documentation
+
+- Expanded the README with architecture, setup, console workflows, SSH/SFTP
+  capture, manual analysis, configuration, persistence, APIs, tests, and troubleshooting.
+- Documented dynamic-sensor networking and lifecycle behavior, along with the
+  differences between the original sensor and additional sensors.
+- Consolidated development milestones from the initial Docker lab through the
+  current evidence-linked reporting workflow.
+- Standardized the README and changelog around product behavior and development work.
+
 ### 2026-12-08 — Expanded AI attack reports for final meeting
 
 - Replaced the short command-only AI summary with an evidence-linked attack
@@ -48,28 +45,27 @@
 
 ### 2026-11-15 — All running Docker containers stopped
 
-- Stopped every running Docker container at the user's request and verified
-  `docker ps` lists none. Containers and persistent data were retained.
+- Stopped all running Docker containers and confirmed an empty `docker ps` listing.
+  Retained containers and persistent data.
 
 ### 2026-11-15 — Development services started
 
-- Started all five project containers with `docker compose up -d` at the
-  user's request and confirmed each reports `Up`.
+- Started all five project containers with `docker compose up -d` and confirmed
+  each reported `Up`.
 - Verified the local binary-analysis page responds with HTTP 200.
 
-### 2026-11-12 — Review feedback preserved and services stopped
+### 2026-11-12 — Design review and environment shutdown
 
-- Saved the usability/security review, priorities, and development preferences
-  in DESIGN_REVIEW.md for future sessions. Recommendations remain a backlog;
-  no review fixes were implemented in this housekeeping step.
+- Documented usability and security priorities in DESIGN_REVIEW.md, including
+  management access, network isolation, evidence provenance, and AI report quality.
+- Added the recommendations to the development backlog.
 - Ran `docker compose stop` and confirmed all five project containers report
   `Exited`. Captured data, volumes, and reports were preserved.
 
 ### 2026-11-12 — Services stopped after manual-analysis verification
 
-- Stopped all five project containers at the user's request and confirmed
-  each reports `Exited`. Containers, volumes, captured artifacts, and saved
-  reports remain preserved for the next development session.
+- Stopped all five project containers and confirmed each reported `Exited`.
+  Preserved containers, volumes, captured artifacts, and saved reports.
 
 ### 2026-11-12 — Explicit per-hash binary analysis
 
@@ -117,13 +113,12 @@
   and cancellation, and saved binary reports in the browser. Inspected mobile
   layouts at 390px and confirmed the binary page has no horizontal page overflow.
 - Existing 11 binary-report tests, JavaScript syntax checks, and whitespace
-  checks passed. Reloaded Flask to serve the new templates; services stay running.
+  checks passed. Reloaded Flask to serve the new templates.
 
 ### 2026-11-12 — Local services restarted
 
-- Rebuilt the application images and started all five Compose services at the
-  user's request. Verified the binary-analysis page returns HTTP 200 and
-  includes the AI report controls.
+- Rebuilt the application images and started all five Compose services.
+  Verified HTTP 200 from the binary-analysis page and the AI report controls.
 
 ### 2026-11-12 — AI reports for captured executables
 
@@ -156,12 +151,13 @@
 - Confirmed capture directories and generated output are ignored, along with
   Python bytecode and `__pycache__` directories. No Cowrie logs or Python
   bytecode were tracked in the current index.
-- This stages removal from the next commit; existing Git history is unchanged.
+- Staged the generated files for removal from version control without changing
+  existing Git history.
 
 ### 2026-11-12 — Development environment stopped
 
-- Stopped all five project services with `docker compose stop` at the user's
-  request. Confirmed every service reports `Exited` with `docker compose ps --all`.
+- Stopped all five project services with `docker compose stop`. Confirmed every
+  service reported `Exited` with `docker compose ps --all`.
 - Containers, volumes, captured files, and analysis reports were retained.
 
 ### 2026-11-12 — Automatic Cowrie capture analysis
@@ -227,24 +223,16 @@
 - Download capability and outbound restrictions remain controlled by
   Cowrie. No independent URL fetcher was added.
 - Capture logs, event records, and reports need manual retention management.
-- Authentication, database exposure, and credential management were deferred
-  at the user's request; this change does not resolve those earlier findings.
+- Authentication, database exposure, and credential management remain on the
+  deployment-hardening backlog.
 
-
-## Historical development - foundation through autumn 2026
-
-This section reconstructs earlier milestones from Git history and the separately
-supplied six-page Report.pdf. The report contains an architecture diagram and
-screenshots rather than a dated release narrative. Git provides the milestone
-dates; the screenshots corroborate the earlier prototype's appearance and workflow.
-These entries do not backdate the later terminal UI, manual analysis queue, binary
-AI reports, or December investigation-report features.
+## Earlier development
 
 ### 2026-11-11 - Persistent decoy filesystem content
 
 - Added mounted filesystem assets and decoy documents, account lists, a deployment
   script, and application configuration to make the original Cowrie target richer
-  and its supplied file content persistent across container recreation.
+  and its decoy file content persistent across container recreation.
 - Added Compose mounts for the filesystem structure and honeyfs directory.
 
 ### 2026-10-28 - Sensor lifecycle controls and initial Ghidra integration
@@ -257,27 +245,21 @@ AI reports, or December investigation-report features.
 
 ### 2026-09-23 - Initial additional-honeypot interface
 
-- Added an Add Honeypot button to the web interface as the first UI step toward
-  managing multiple sensors. Working creation/removal was recorded on October 28;
-  this entry does not claim the September button already completed that workflow.
+- Added the initial Add Honeypot button to the web interface.
+- Container creation and removal handlers are still pending.
 
-### 2026-05-07 - Capture-to-report prototype demonstrated in report evidence
+### 2026-05-07 - Capture-to-report prototype demonstration
 
-- The report shows three persisted MySQL sessions from the lab attacker address,
-  plus captured discovery commands including identity, filesystem, and system
-  inspection and a package-installation attempt.
-- Screenshots show the earlier light-themed home page, dashboard, log table,
-  and generated AI summary containing threat level, patterns, and recommendations.
-- Source: Report.pdf page 2 (session table), page 3 (home), page 4 (dashboard),
-  page 5 (logs), and page 6 (AI summary). May 7 is the date visible in captured
-  session/log timestamps, not a verified date for every screenshot or PDF creation.
-- The screenshots document the earlier prototype. Static/example UI values and
-  historical success/failure labels do not establish correctness of all metrics.
+- Demonstrated three persisted MySQL sessions from the lab client, including
+  identity, filesystem, and system discovery commands and a package-installation attempt.
+- Captured the light-themed home page, dashboard, log table, and generated AI
+  summary with threat level, observed patterns, and defensive recommendations.
+- Dashboard screenshots still contain early example values and success/failure labels.
 
 ### 2026-05-06 - Initial integrated AI summary and database persistence
 
 - Completed the initial OpenAI-backed AI summary page and refined its presentation.
-- Recorded database initialization and persistence work supporting repeatable lab use.
+- Improved database initialization and persistence for repeatable lab use.
 
 ### 2026-04-30 to 2026-05-05 - Home page, active sensors, and dashboard iteration
 
@@ -285,7 +267,7 @@ AI reports, or December investigation-report features.
 
 ### 2026-04-22 - Working log display and Flask/OpenAI integration
 
-- Recorded a working log page, initial Flask-to-OpenAI integration, and further
+- Connected the log page and initial Flask-to-OpenAI integration, with further
   database-connected dashboard/log JavaScript updates.
 
 ### 2026-04-15 to 2026-04-21 - Investigation pages and Flask iteration
@@ -310,34 +292,25 @@ AI reports, or December investigation-report features.
 
 - Added PowerShell startup and stop scripts alongside the existing shell workflow.
 
-
 ### 2026-03-24 - Flask and MySQL containers
 
 - Added Flask and MySQL to the Docker lab and removed the earlier LogViewer utility.
-- Report.pdf page 1 diagrams Cowrie, MySQL, Flask, AI analysis, and the dashboard;
-  page 2 shows Cowrie, attacker, Flask, and MySQL starting as four containers.
-  The diagram's AI engine is conceptual application/API functionality, not proof
-  of a separate AI container. Ghidra was introduced in October.
+- Established the four-container lab: Cowrie, the Ubuntu lab client, Flask,
+  and MySQL. AI reporting runs through the Flask application/API integration.
 
 ### 2026-03-17 to 2026-03-18 - Parser and startup presentation
 
 - Added the first log parser and updated the run script.
-- Added/refined the startup ASCII presentation later visible in Report.pdf page 2.
+- Added and refined the startup ASCII presentation.
 
 ### 2026-02-18 to 2026-02-19 - Repository and Docker foundation
 
 - Initialized the repository, ignore rules, and initial documentation/script structure.
 - Added the initial Compose/Cowrie configuration and iterated on the containers.
-- This recorded foundation predates the spring implementation/demo milestones.
 
-### Historical source notes
+### Date conventions
 
-- Report.pdf was supplied outside this repository. It is a historical reference,
-  not a runtime dependency or a statement that its older screenshots match today's UI.
-- The report provides no separate summer milestones. No June-August implementation
-  dates or features were invented to fill that gap.
-- Existing November 12 entries record the development-session dates retained in
-  this changelog; later Git commits can record when those changes were saved/merged.
-- To inspect a cited milestone locally, use `git show <commit>` or
-  `git log --all --date=short --oneline`. Commit dates are historical evidence,
-  not a guarantee of exact feature-completion dates or production releases.
+Early milestone dates follow repository history. The May 7 demonstration date
+comes from session/log timestamps in the prototype report; it does not establish
+when every screenshot was taken. November 12 entries use development-session
+dates, which may precede the commits that saved or merged the work.
