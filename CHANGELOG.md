@@ -4,8 +4,32 @@ Record development changes and their verification here as work progresses.
 Dates use America/Los_Angeles. Unreleased entries describe local changes;
 they do not imply a published release or Git commit.
 
+The historical section below also preserves dates recorded in Git and in the
+supplied report. A commit date establishes when work was recorded, not necessarily
+when it first began. Screenshot timestamps are labelled separately and are not
+asserted to be dates of document authorship. No milestones were assigned to
+otherwise undocumented months simply to fill the timeline.
+
 ## Unreleased
 
+### 2026-12-17 — Complete product guide and historical changelog
+
+- Replaced the short root README with an end-to-end product/operations guide:
+  architecture, requirements, environment setup, builds, console workflows,
+  authorized SSH/SFTP capture, manual Ghidra requests, explicit AI generation,
+  persistence, APIs, testing, troubleshooting, and known deployment limitations.
+- Documented important current behavior: dynamic sensors are outside Compose
+  lifecycle management, have no default host SSH port, and do not inherit the
+  original sensor's additional decoy filesystem mounts.
+- Reviewed all six pages of the supplied image-based Report.pdf. Added earlier
+  architecture, startup, database, dashboard, log-viewing, and AI-summary milestones,
+  cross-referenced with dated Git history from February through November.
+- Preserved the existing November/December development entries. Historical
+  dates use recorded evidence rather than fabricated release dates; undated
+  report screenshots are not presented as exact implementation dates.
+- Checked documentation against current source, repository paths, and history.
+  This update changes documentation only and does not generate reports or start
+  project services.
 ### 2026-12-08 — Expanded AI attack reports for final meeting
 
 - Replaced the short command-only AI summary with an evidence-linked attack
@@ -219,3 +243,115 @@ they do not imply a published release or Git commit.
 - Capture logs, event records, and reports need manual retention management.
 - Authentication, database exposure, and credential management were deferred
   at the user's request; this change does not resolve those earlier findings.
+
+
+## Historical development - foundation through autumn 2026
+
+This section reconstructs earlier milestones from Git history and the separately
+supplied six-page Report.pdf. The report contains an architecture diagram and
+screenshots rather than a dated release narrative. Git provides the milestone
+dates; the screenshots corroborate the earlier prototype's appearance and workflow.
+These entries do not backdate the later terminal UI, manual analysis queue, binary
+AI reports, or December investigation-report features.
+
+### 2026-11-11 - Persistent decoy filesystem content
+
+- Added mounted filesystem assets and decoy documents, account lists, a deployment
+  script, and application configuration to make the original Cowrie target richer
+  and its supplied file content persistent across container recreation.
+- Added Compose mounts for the filesystem structure and honeyfs directory.
+
+### 2026-10-28 - Sensor lifecycle controls and initial Ghidra integration
+
+- Connected the Add Honeypot action to container creation and added managed-sensor
+  removal controls.
+- Introduced the Ghidra image, Java JSON exporter, sample static report, and Flask
+  binary-analysis page alongside the existing log/AI pages.
+- Updated shutdown helper scripts.
+
+### 2026-09-23 - Initial additional-honeypot interface
+
+- Added an Add Honeypot button to the web interface as the first UI step toward
+  managing multiple sensors. Working creation/removal was recorded on October 28;
+  this entry does not claim the September button already completed that workflow.
+
+### 2026-05-07 - Capture-to-report prototype demonstrated in report evidence
+
+- The report shows three persisted MySQL sessions from the lab attacker address,
+  plus captured discovery commands including identity, filesystem, and system
+  inspection and a package-installation attempt.
+- Screenshots show the earlier light-themed home page, dashboard, log table,
+  and generated AI summary containing threat level, patterns, and recommendations.
+- Source: Report.pdf page 2 (session table), page 3 (home), page 4 (dashboard),
+  page 5 (logs), and page 6 (AI summary). May 7 is the date visible in captured
+  session/log timestamps, not a verified date for every screenshot or PDF creation.
+- The screenshots document the earlier prototype. Static/example UI values and
+  historical success/failure labels do not establish correctness of all metrics.
+
+### 2026-05-06 - Initial integrated AI summary and database persistence
+
+- Completed the initial OpenAI-backed AI summary page and refined its presentation.
+- Recorded database initialization and persistence work supporting repeatable lab use.
+
+### 2026-04-30 to 2026-05-05 - Home page, active sensors, and dashboard iteration
+
+- Expanded the home page, added an active-honeypot card, and iterated on the dashboard.
+
+### 2026-04-22 - Working log display and Flask/OpenAI integration
+
+- Recorded a working log page, initial Flask-to-OpenAI integration, and further
+  database-connected dashboard/log JavaScript updates.
+
+### 2026-04-15 to 2026-04-21 - Investigation pages and Flask iteration
+
+- Expanded web pages, added Logs and AI templates, and iterated on Flask routes
+  and log-page behavior.
+- Added an explicit reminder to build the Compose application before running it.
+
+### 2026-04-11 - Initial web home page
+
+- Added the first index page for the browser-facing console.
+
+### 2026-04-08 - Database-backed alert parser prototype
+
+- Added a standalone database importer and rule logic for collecting alerts.
+
+### 2026-04-02 - Cowrie-to-MySQL connection
+
+- Connected the honeypot to MySQL for persisted capture evidence.
+
+### 2026-03-25 - Windows lifecycle helpers
+
+- Added PowerShell startup and stop scripts alongside the existing shell workflow.
+
+
+### 2026-03-24 - Flask and MySQL containers
+
+- Added Flask and MySQL to the Docker lab and removed the earlier LogViewer utility.
+- Report.pdf page 1 diagrams Cowrie, MySQL, Flask, AI analysis, and the dashboard;
+  page 2 shows Cowrie, attacker, Flask, and MySQL starting as four containers.
+  The diagram's AI engine is conceptual application/API functionality, not proof
+  of a separate AI container. Ghidra was introduced in October.
+
+### 2026-03-17 to 2026-03-18 - Parser and startup presentation
+
+- Added the first log parser and updated the run script.
+- Added/refined the startup ASCII presentation later visible in Report.pdf page 2.
+
+### 2026-02-18 to 2026-02-19 - Repository and Docker foundation
+
+- Initialized the repository, ignore rules, and initial documentation/script structure.
+- Added the initial Compose/Cowrie configuration and iterated on the containers.
+- This recorded foundation predates the spring implementation/demo milestones.
+
+### Historical source notes
+
+- Report.pdf was supplied outside this repository. It is a historical reference,
+  not a runtime dependency or a statement that its older screenshots match today's UI.
+- The report provides no separate summer milestones. No June-August implementation
+  dates or features were invented to fill that gap.
+- Existing November 12 entries record the development-session dates retained in
+  this changelog; later Git commits can record when those changes were saved/merged.
+- To inspect a cited milestone locally, use `git show <commit>` or
+  `git log --all --date=short --oneline`. Commit dates are historical evidence,
+  not a guarantee of exact feature-completion dates or production releases.
