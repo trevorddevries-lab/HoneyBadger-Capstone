@@ -5,6 +5,10 @@ not formal software releases.
 
 ### 2026-12-17 — Product documentation
 
+- Continued the capstone report with the binary capture and manual-analysis
+  workflow, finished console, expanded attack reports, testing, and remaining work.
+- Added ten screenshots from the local application and verified the continued
+  document in Microsoft Word while preserving the original report content.
 - Expanded the README with architecture, setup, console workflows, SSH/SFTP
   capture, manual analysis, configuration, persistence, APIs, tests, and troubleshooting.
 - Documented dynamic-sensor networking and lifecycle behavior, along with the
