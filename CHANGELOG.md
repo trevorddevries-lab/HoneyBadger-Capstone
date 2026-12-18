@@ -1,17 +1,3 @@
-# Changelog
-
-Record development changes and their verification here as work progresses.
-Dates use America/Los_Angeles. Unreleased entries describe local changes;
-they do not imply a published release or Git commit.
-
-The historical section below also preserves dates recorded in Git and in the
-supplied report. A commit date establishes when work was recorded, not necessarily
-when it first began. Screenshot timestamps are labelled separately and are not
-asserted to be dates of document authorship. No milestones were assigned to
-otherwise undocumented months simply to fill the timeline.
-
-## Unreleased
-
 ### 2026-12-17 — Complete product guide and historical changelog
 
 - Replaced the short root README with an end-to-end product/operations guide:
